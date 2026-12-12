@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0b1020"/>
+  <g transform="translate(96,86) scale(1)">
+    <!-- cuerpo de impresora minimalista -->
+    <rect x="20" y="120" width="280" height="150" rx="16" fill="#141c3a" stroke="#4f7cff" stroke-width="10"/>
+    <rect x="60" y="30" width="200" height="100" rx="12" fill="#141c3a" stroke="#4f7cff" stroke-width="10"/>
+    <!-- cama / pieza -->
+    <rect x="40" y="270" width="240" height="14" rx="7" fill="#2dd4a7"/>
+    <rect x="120" y="220" width="80" height="44" rx="6" fill="#2dd4a7" opacity=".85"/>
+    <!-- boquilla -->
+    <rect x="148" y="120" width="24" height="90" fill="#4f7cff"/>
+    <rect x="138" y="204" width="44" height="18" rx="6" fill="#6f9bff"/>
+  </g>
+  <!-- letra P de Pewma -->
+  <text x="256" y="475" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="bold"
+        fill="#e8ecff" text-anchor="middle">P</text>
+</svg>

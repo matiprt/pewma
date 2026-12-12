@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pewma — Facturación y Gestión para Impresión 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+<style>
+/* ============================================================
+   Pewma — Sistema de facturación y gestión para impresión 3D
+   Diseño responsive: escritorio (web) y móvil (app-like)
+   ============================================================ */
+:root{
+  --bg:#0b1020; --bg2:#111832; --card:#141c3a; --card2:#1a2448;
+  --border:#25305e; --border2:#33407a;
+  --txt:#e8ecff; --muted:#93a0c8; --muted2:#6b78a6;
+  --acc:#4f7cff; --acc2:#6f9bff; --accSoft:rgba(79,124,255,.14);
+  --ok:#2dd4a7; --okSoft:rgba(45,212,167,.13);
+  --warn:#fbbf24; --warnSoft:rgba(251,191,36,.13);
+  --bad:#f87171; --badSoft:rgba(248,113,113,.13);
+  --purple:#a78bfa; --purpleSoft:rgba(167,139,250,.14);
+  --r:14px; --r-sm:10px;
+  --sh:0 8px 30px rgba(0,0,0,.35);
+  font-size:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:radial-gradient(1200px 800px at 85% -10%, #1b2a5e 0%, var(--bg) 55%) fixed;
+  color:var(--txt); min-height:100vh; min-height:100dvh;
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:1rem;color:var(--txt)}
+img{max-width:100%;height:auto}
+
+/* ---------- Layout general ---------- */
+.app{display:flex;min-height:100vh;min-height:100dvh}
+.sidebar{
+  width:250px;flex-shrink:0;background:linear-gradient(180deg,var(--bg2),#0d142e);
+  border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.brand .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#8b5cf6);
+  display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(79,124,255,.4)}
+.brand .name{font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.brand .name small{display:block;font-size:.66rem;font-weight:500;color:var(--muted);letter-spacing:.6px}
+.nav-label{font-size:.68rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted2);padding:14px 10px 6px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-sm);
+  color:var(--muted);cursor:pointer;border:none;background:none;font-size:.92rem;width:100%;text-align:left;
+  transition:background .15s,color .15s;
+}
+.nav-item:hover{background:var(--card);color:var(--txt)}
+.nav-item.active{background:var(--accSoft);color:var(--acc2);font-weight:600}
+.nav-item .ic{width:22px;text-align:center;font-size:1.05rem}
+.nav-item .badge{margin-left:auto;background:var(--acc);color:#fff;font-size:.68rem;font-weight:700;
+  padding:2px 8px;border-radius:20px}
+.sidebar .spacer{flex:1}
+.storage-info{font-size:.7rem;color:var(--muted2);padding:10px 8px;border-top:1px solid var(--border);line-height:1.6}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:30;background:rgba(11,16,32,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;gap:14px;min-height:64px;
+}
+.topbar h1{font-size:1.25rem;font-weight:800}
+.topbar .sub{font-size:.75rem;color:var(--muted);margin-top:1px}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.content{padding:22px;max-width:1280px;width:100%;margin:0 auto;flex:1}
+
+/* ---------- Componentes ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:var(--r-sm);border:none;
+  background:var(--acc);color:#fff;font-weight:600;font-size:.9rem;cursor:pointer;transition:filter .15s,transform .05s;
+  white-space:nowrap;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--border2)}
+.btn.ghost:hover{background:var(--border)}
+.btn.ok{background:var(--ok);color:#04281f}
+.btn.warn{background:var(--warn);color:#3a2a02}
+.btn.bad{background:var(--bad);color:#3a0808}
+.btn.sm{padding:6px 11px;font-size:.8rem}
+.btn.icon{padding:8px 10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.grid{display:grid;gap:14px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden}
+.stat .t{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.stat .v{font-size:1.55rem;font-weight:800;margin-top:6px}
+.stat .hint{font-size:.72rem;color:var(--muted2);margin-top:4px}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;opacity:.10;background:var(--acc)}
+.stat.ok .v{color:var(--ok)} .stat.ok::after{background:var(--ok)}
+.stat.bad .v{color:var(--bad)} .stat.bad::after{background:var(--bad)}
+.stat.warn .v{color:var(--warn)} .stat.warn::after{background:var(--warn)}
+.stat.purple .v{color:var(--purple)} .stat.purple::after{background:var(--purple)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);
+  padding:10px 12px;outline:none;transition:border .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+.field textarea{resize:vertical;min-height:70px}
+.field .row{display:flex;gap:10px}
+.hint{font-size:.72rem;color:var(--muted2);margin-top:5px}
+
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.badge.ok{background:var(--okSoft);color:var(--ok)}
+.badge.warn{background:var(--warnSoft);color:var(--warn)}
+.badge.bad{background:var(--badSoft);color:var(--bad)}
+.badge.info{background:var(--accSoft);color:var(--acc2)}
+.badge.purple{background:var(--purpleSoft);color:var(--purple)}
+
+table.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);text-align:left;
+  padding:10px 12px;border-bottom:1px solid var(--border2);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr{transition:background .12s}
+.tbl tbody tr:hover{background:rgba(79,124,255,.06)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--r)}
+.tbl-wrap td .mini{font-size:.72rem;color:var(--muted2)}
+
+.empty{padding:44px 20px;text-align:center;color:var(--muted)}
+.empty .big{font-size:2.2rem;margin-bottom:10px}
+.empty p{font-size:.9rem}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(4,7,16,.72);z-index:100;display:none;
+  align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.modal-back.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:560px;
+  margin:auto 0;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.modal-head h3{font-size:1.05rem}
+.modal-body{padding:20px;max-height:70vh;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.close-x{background:none;border:none;color:var(--muted);font-size:1.5rem;cursor:pointer;line-height:1;padding:2px 6px}
+.close-x:hover{color:var(--txt)}
+
+/* ---------- Alertas del panel ---------- */
+.alert{padding:12px 14px;border-radius:12px;font-size:.88rem;border:1px solid;line-height:1.6}
+.alert a{color:inherit;font-weight:700;text-decoration:underline}
+.alert.bad{background:var(--badSoft);border-color:rgba(248,113,113,.4);color:#fca5a5}
+.alert.warn{background:var(--warnSoft);border-color:rgba(251,191,36,.4);color:#fde68a}
+.alert.info{background:var(--accSoft);border-color:rgba(79,124,255,.4);color:var(--acc2)}
+
+/* ---------- Formularios en grilla ---------- */
+.field.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item-row input{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:9px 10px;outline:none;color:var(--txt);font-size:.92rem;width:100%;min-width:0}
+.item-row input:focus{border-color:var(--acc)}
+.grid-2a,.grid-2b{display:grid;gap:14px}
+@media (min-width:900px){
+  .grid-2a{grid-template-columns:2fr 1fr}
+  .grid-2b{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){.field.row2{grid-template-columns:1fr}}
+
+/* ---------- Bottom nav (móvil) ---------- */
+.bottom-nav,.mobile-fab{display:none}
+
+/* ---------- Impresión de factura ---------- */
+.print-area{display:none}
+@media print{
+  body{background:#fff}
+  .app,.modal-back{display:none !important}
+  .print-area{display:block}
+}
+@media print{
+  .print-area{color:#111;font-family:'Segoe UI',Arial,sans-serif;padding:0}
+  .print-area h2{font-size:20px;margin-bottom:4px}
+  .print-area .pv-sub{color:#555;font-size:12px;margin-bottom:18px}
+  .print-area table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
+  .print-area th,.print-area td{border:1px solid #ccc;padding:6px 8px;text-align:left}
+  .print-area th{background:#f0f0f0}
+  .print-area .pv-head{display:flex;justify-content:space-between;gap:20px;margin-bottom:16px}
+  .print-area .pv-head .co{font-size:15px;font-weight:700}
+  .print-area .pv-head .co small{display:block;font-weight:400;color:#555;font-size:11px}
+  .print-area .pv-tot{margin-left:auto;width:270px;font-size:13px}
+  .pv-tot table{border:none}
+  .pv-tot td{border:none;padding:3px 6px}
+  .pv-tot .tt{border-top:2px solid #111;font-weight:800;font-size:15px}
+  .pv-notes{font-size:11px;color:#444;margin-top:14px;white-space:pre-line}
+}
+
+/* ---------- Responsive: móvil (app-like) ---------- */
+@media (max-width: 760px){
+  :root{font-size:15px}
+  .sidebar{display:none}
+  .app{display:block}
+  .main{padding-bottom:76px}
+  .topbar{padding:10px 14px;min-height:56px}
+  .topbar h1{font-size:1.05rem}
+  .topbar .sub{display:none}
+  .content{padding:14px}
+  .bottom-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;
+    background:rgba(13,19,42,.97);backdrop-filter:blur(14px);border-top:1px solid var(--border2);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;
+  }
+  .bottom-nav button{
+    background:none;border:none;color:var(--muted2);display:flex;flex-direction:column;align-items:center;gap:2px;
+    font-size:.62rem;padding:6px 8px;border-radius:10px;cursor:pointer;flex:1;max-width:90px;
+  }
+  .bottom-nav button .ic{font-size:1.25rem}
+  .bottom-nav button.active{color:var(--acc2)}
+  .mobile-fab{
+    display:flex;position:fixed;right:16px;bottom:88px;z-index:59;width:56px;height:56px;border-radius:50%;
+    background:linear-gradient(135deg,#4f7cff,#8b5cf6);border:none;color:#fff;font-size:1.7rem;
+    align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(79,124,255,.5);cursor:pointer;
+  }
+  .mobile-fab:active{transform:scale(.94)}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat .v{font-size:1.25rem}
+  .card{padding:14px}
+  .modal-back{padding:12px;align-items:flex-end}
+  .modal{max-height:92vh;margin:0}
+  .modal-body{max-height:64vh;padding:16px}
+  .topbar-actions .btn .lbl{display:none}
+  .topbar-actions .btn{padding:9px 12px}
+  /* tarjetas tipo lista en tablas: convertir filas a bloques */
+  .tbl{font-size:.85rem}
+  .field .row{flex-direction:column}
+}
+@media (max-width:380px){ .stats-grid{grid-template-columns:1fr 1fr} }
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32x32.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180x180.png">
+</head>
+<body>
+<div class="app">
+  <!-- ================= SIDEBAR (web) ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">🖨️</div>
+      <div class="name">Pewma<small>Facturación &amp; Gestión</small></div>
+    </div>
+    <div class="nav-label">Principal</div>
+    <button class="nav-item active" data-page="dashboard"><span class="ic">📊</span> Panel</button>
+    <button class="nav-item" data-page="quotes"><span class="ic">📋</span> Presupuestos <span class="badge" id="badge-quotes">0</span></button>
+    <button class="nav-item" data-page="invoices"><span class="ic">🧾</span> Facturas <span class="badge" id="badge-invoices">0</span></button>
+    <button class="nav-item" data-page="clients"><span class="ic">👥</span> Clientes</button>
+    <div class="nav-label">Catálogo &amp; producción</div>
+    <button class="nav-item" data-page="catalog"><span class="ic">🧊</span> Catálogo 3D</button>
+    <button class="nav-item" data-page="materials"><span class="ic">🧵</span> Materiales</button>
+    <button class="nav-item" data-page="queue"><span class="ic">⚙️</span> Cola de impresión</button>
+    <div class="nav-label">Finanzas</div>
+    <button class="nav-item" data-page="expenses"><span class="ic">💸</span> Gastos</button>
+    <button class="nav-item" data-page="calculator"><span class="ic">🧮</span> Calculadora 3D</button>
+    <div class="nav-label">Ajustes</div>
+    <button class="nav-item" data-page="settings"><span class="ic">⚙️</span> Mi negocio</button>
+    <div class="spacer"></div>
+    <div class="storage-info" id="storage-info"></div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <h1 id="page-title">Panel</h1>
+      <div class="sub" id="page-sub">Resumen de tu negocio</div>
+      <div class="topbar-actions">
+        <button class="btn ghost" onclick="openSettings()">⚙️ <span class="lbl">Mi negocio</span></button>
+        <button class="btn" onclick="quickAdd()">➕ <span class="lbl">Nuevo</span></button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+
+  <!-- ================= BOTTOM NAV (móvil) ================= -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <button data-page="dashboard" class="active"><span class="ic">📊</span>Panel</button>
+    <button data-page="invoices"><span class="ic">🧾</span>Facturas</button>
+    <button data-page="queue"><span class="ic">⚙️</span>Producción</button>
+    <button data-page="clients"><span class="ic">👥</span>Clientes</button>
+    <button data-page="more"><span class="ic">⋯</span>Más</button>
+  </nav>
+  <button class="mobile-fab" onclick="quickAdd()">＋</button>
+</div>
+
+<!-- Modal genérico -->
+<div class="modal-back" id="modal-back">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Título</h3>
+      <button class="close-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<!-- Área de impresión (factura en papel) -->
+<div class="print-area" id="print-area"></div>
+
+<script>
+/* ============================================================
+   Pewma — Lógica de la aplicación
+   ============================================================ */
+'use strict';
+
+/* ---------- Utilidades ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const x=Number(n)||0;return x.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const money=n=>S.settings.currency+' '+fmt(n);
+const fmtDate=d=>{if(!d)return '—';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const daysBetween=(a,b)=>Math.floor((new Date(b)-new Date(a))/86400000);
+function daysLabel(iso){if(!iso)return '';const d=daysBetween(todayISO(),iso);if(d>0)return 'en '+d+'d';if(d===0)return 'hoy';return 'hace '+(-d)+'d'}
+
+/* ---------- Estado ---------- */
+let S=null;
+const DB_KEY='pewma_v1',DB_KEY_OLD='impre3d_v1';
+const DEFAULTS={
+  settings:{
+    bizName:'Mi Taller 3D', owner:'Tu nombre', taxId:'', phone:'', email:'', address:'',
+    currency:'$', invoicePrefix:'A', quotePrefix:'P', nextInvoice:1, nextQuote:1,
+    vatRate:0, irpfRate:0, paymentTerms:'Pago: transferencia (CBU/CVU) o efectivo. En pedidos a medida, 50% de seña.', notes:'¡Gracias por tu compra!',
+    quoteValidity:15, defaultVatOn:false, warnOverdue:3,
+    printerModel:'Creality Ender 3 V3 KE', printerPower:0.12, electricityKwh:225,
+    hourCost:8000, marginPct:50,
+    filamentDefault:{brand:'Generic',type:'PLA',density:1.24,priceKg:32000},
+    printerPrice:475000, amortHours:2500
+  },
+  clients:[], quotes:[], invoices:[], catalog:[], materials:[], queue:[], expenses:[],
+  journal:[] // bitácora simple de acciones
+};
+function loadDB(){
+  try{
+    let raw=localStorage.getItem(DB_KEY);
+    if(!raw&&localStorage.getItem(DB_KEY_OLD)){ // migración desde Impre3D: mismos datos, nueva clave
+      localStorage.setItem(DB_KEY,localStorage.getItem(DB_KEY_OLD));
+      localStorage.removeItem(DB_KEY_OLD);
+      raw=localStorage.getItem(DB_KEY);
+    }
+    if(!raw){S=structuredClone(DEFAULTS);seedDemo();return}
+    S=JSON.parse(raw);
+    const legacy=!(S.settings&&('printerModel' in S.settings));
+    S.settings=Object.assign(structuredClone(DEFAULTS.settings),S.settings);
+    ['clients','quotes','invoices','catalog','materials','queue','expenses','journal'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+    if(legacy){S.settings.hourCost=8000;S.settings.marginPct=50;S.settings.electricityKwh=225;
+      S.settings.printerModel='Creality Ender 3 V3 KE';S.settings.printerPrice=475000;S.settings.amortHours=2500}
+  }catch(e){S=structuredClone(DEFAULTS)}
+}
+function saveDB(){
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(S));
+    const used=(JSON.stringify(S).length/1048576).toFixed(2);
+    const el=$('#storage-info');
+    if(el)el.innerHTML='💾 Datos locales<br>'+used+' MB usados';
+  }catch(e){toast('No se pudo guardar (almacenamiento lleno)','bad')}
+}
+function log(action){S.journal.unshift({id:uid(),date:new Date().toISOString(),action});if(S.journal.length>300)S.journal.length=300}
+
+/* ---------- Datos demo iniciales (valores Argentina, dic. 2026) ---------- */
+function seedDemo(){
+  const c1={id:uid(),name:'Ferretería El Tornillo',contact:'Marcos',phone:'11-5555-1111',email:'marcos@tornillo.com',taxId:'',address:'Av. Mitre 123',notes:'Cliente mayorista',created:todayISO()},
+        c2={id:uid(),name:'Laura Giménez',contact:'',phone:'11-5555-2222',email:'laura.g@gmail.com',taxId:'',address:'',notes:'Piezas decorativas',created:todayISO()},
+        c3={id:uid(),name:'Estudio D3 Arquitectura',contact:'Diego',phone:'',email:'hola@d3arq.com',taxId:'30-71234567-9',address:'Belgrano 450',notes:'',created:todayISO()};
+  S.clients.push(c1,c2,c3);
+  const p1={id:uid(),name:'Soporte de celular plegable',code:'SOP-001',material:'PLA',price:9500,unit:'pieza',stockType:'stock',stock:14,notes:'',img:''},
+        p2={id:uid(),name:'Organizador de escritorio',code:'ORG-002',material:'PLA',price:18000,unit:'pieza',stockType:'stock',stock:5,notes:'',img:''},
+        p3={id:uid(),name:'Engranaje repuesto N°14',code:'ENG-014',material:'PETG',price:12500,unit:'pieza',stockType:'pedido',stock:0,notes:'Medidas a pedido del cliente',img:''},
+        p4={id:uid(),name:'Vela espiral lámpara',code:'VEL-004',material:'Resina',price:21000,unit:'pieza',stockType:'stock',stock:8,notes:'',img:''};
+  S.catalog.push(p1,p2,p3,p4);
+  const m1={id:uid(),name:'PLA Blanco 1kg',type:'PLA',brand:'Generic',color:'Blanco',weight:1000,price:32000,density:1.24,stock:840},
+        m2={id:uid(),name:'PETG Negro 1kg',type:'PETG',brand:'Generic',color:'Negro',weight:1000,price:36000,density:1.27,stock:610},
+        m3={id:uid(),name:'ASA Gris 1kg',type:'ASA',brand:'Generic',color:'Gris',weight:1000,price:42000,density:1.07,stock:0};
+  S.materials.push(m1,m2,m3);
+  // presupuesto demo (pendiente)
+  const q={id:uid(),number:S.settings.quotePrefix+'-0001',clientId:c3.id,date:todayISO(),validUntil:addDays(todayISO(),S.settings.quoteValidity),
+    items:[{desc:'Maqueta casa-modular 1:100',qty:1,price:95000,material:'PLA',hours:6}],
+    discountPct:0,vatOn:false,status:'pendiente',notes:'Entrega en 10 días'};
+  S.quotes.push(q);S.settings.nextQuote=2;
+  // factura demo pagada
+  const inv={id:uid(),number:S.settings.invoicePrefix+'-0001',clientId:c1.id,date:todayISO(),dueDate:todayISO(),
+    items:[{desc:'Soporte de celular plegable',qty:3,price:9500,material:'PLA',hours:2},
+           {desc:'Organizador de escritorio',qty:1,price:18000,material:'PLA',hours:3}],
+    discountPct:0,vatOn:false,status:'pagada',notes:'',paidDate:todayISO(),method:'efectivo'};
+  S.invoices.push(inv);S.settings.nextInvoice=2;
+  const e1={id:uid(),date:todayISO(),cat:'materiales',desc:'2 bobinas PLA 1kg',amount:64000},
+        e2={id:uid(),date:todayISO(),cat:'servicios',desc:'Electricidad taller (estimado mensual)',amount:18000};
+  S.expenses.push(e1,e2);
+  saveDB();
+}
+function addDays(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+
+/* ---------- Cálculos de documentos ---------- */
+function docTotals(doc,vatRate){
+  const items=Array.isArray(doc.items)?doc.items:[]; // blindaje contra registros incompletos
+  const sub=items.reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.price)||0),0);
+  const disc=sub*(doc.discountPct||0)/100;
+  const net=sub-disc;
+  const vat=doc.vatOn?net*(vatRate??S.settings.vatRate)/100:0;
+  return {sub,disc,net,vat,total:net+vat};
+}
+
+/* ---------- Ayudas de negocio ---------- */
+function clientById(id){return S.clients.find(c=>c.id===id)}
+function clientName(id){const c=clientById(id);return c?c.name:'—'}
+function invoiceStatus(inv){
+  if(inv.status==='pagada')return inv.status;
+  if(inv.status==='anulada')return inv.status;
+  if(inv.dueDate&&daysBetween(todayISO(),inv.dueDate)<0)return 'vencida';
+  return inv.status; // 'pendiente'
+}
+function statusBadge(st){
+  const map={pagada:['ok','Pagada'],pendiente:['info','Pendiente'],vencida:['bad','Vencida'],anulada:['warn','Anulada'],
+    aceptado:['ok','Aceptado'],rechazado:['bad','Rechazado'],facturado:['purple','Facturado'],
+    'en cola':['info','En cola'],impreso:['ok','Impreso'],entregado:['ok','Entregado']};
+  const m=map[st]||['info',st];return '<span class="badge '+m[0]+'">'+m[1]+'</span>';
+}
+const EXPENSE_CATS={materiales:'Materiales',equipos:'Equipos / repuestos',servicios:'Servicios (luz, web...)',marketing:'Marketing',envios:'Envíos / packaging',otros:'Otros'};
+
+/* ---------- Números de documento ---------- */
+function pad4(n){return String(n).padStart(4,'0')}
+function nextInvoiceNumber(){return S.settings.invoicePrefix+'-'+pad4(S.settings.nextInvoice)}
+function nextQuoteNumber(){return S.settings.quotePrefix+'-'+pad4(S.settings.nextQuote)}
+
+/* ============================================================
+   RENDERIZADO DE PÁGINAS
+   ============================================================ */
+let currentPage='dashboard';
+const PAGES={
+  dashboard:{title:'Panel',sub:'Resumen de tu negocio'},
+  invoices:{title:'Facturas',sub:'Emitidas, cobradas y pendientes'},
+  quotes:{title:'Facturas / Presupuestos',sub:'Presupuestos y órdenes'},
+  clients:{title:'Clientes',sub:'Tu cartera de clientes'},
+  catalog:{title:'Catálogo 3D',sub:'Tus piezas y precios'},
+  materials:{title:'Materiales',sub:'Filamentos, resinas y stock'},
+  queue:{title:'Cola de impresión',sub:'Producción en curso'},
+  expenses:{title:'Gastos',sub:'Costos del taller'},
+  calculator:{title:'Calculadora 3D',sub:'Cotizar rápido una pieza'},
+  more:{title:'Más opciones',sub:'Todo el sistema'},
+  settings:{title:'Mi negocio',sub:'Datos y preferencias'}
+};
+function navTo(page){
+  currentPage=page;
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  $$('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  const meta=PAGES[page]||{title:page,sub:''};
+  $('#page-title').textContent=meta.title;
+  $('#page-sub').textContent=meta.sub;
+  renderPage();
+  window.scrollTo(0,0);
+}
+function renderPage(){
+  const c=$('#content');
+  const R={dashboard:pgDashboard,invoices:pgInvoices,quotes:pgQuotes,clients:pgClients,catalog:pgCatalog,
+    materials:pgMaterials,queue:pgQueue,expenses:pgExpenses,calculator:pgCalculator,more:pgMore,settings:pgSettings};
+  c.innerHTML=(R[currentPage]||pgDashboard)();
+  if(currentPage==='dashboard')renderChart();
+  ensureDatalists();
+  updateBadges();
+}
+function updateBadges(){
+  const q=S.quotes.filter(x=>x.status==='pendiente').length;
+  const i=S.invoices.filter(x=>x.status==='pendiente'||x.status==='vencida').length;
+  const b1=$('#badge-quotes');if(b1)b1.textContent=q;
+  const b2=$('#badge-invoices');if(b2)b2.textContent=i;
+}
+
+/* ---------- Helpers de tablas ---------- */
+function rowPage(id,arrName,docType,page){
+  const arr=S[arrName];
+  const idx=arr.findIndex(x=>x.id===id);
+  if(idx<0)return toast('No encontrado','warn');
+  return {arr,idx,docType,page};
+}
+
+/* ---------- DASHBOARD ---------- */
+function pgDashboard(){
+  const t=todayISO().slice(0,7);
+  const monthInv=S.invoices.filter(i=>i.status!=='anulada'&&(i.date||'').slice(0,7)===t);
+  const paid=monthInv.filter(i=>i.status==='pagada');
+  const collectable=monthInv.reduce((a,i)=>a+docTotals(i).total,0);
+  const collected=paid.reduce((a,i)=>a+docTotals(i).total,0);
+  const pendingAll=S.invoices.filter(i=>i.status==='pendiente'||i.status==='vencida');
+  const overdue=pendingAll.filter(i=>invoiceStatus(i)==='vencida');
+  const overdueAmt=overdue.reduce((a,i)=>a+docTotals(i).total,0);
+  const pendAmt=pendingAll.reduce((a,i)=>a+docTotals(i).total,0);
+  const expM=S.expenses.filter(e=>(e.date||'').slice(0,7)===t).reduce((a,e)=>a+e.amount,0);
+  const profit=collected-expM;
+  const lowStock=S.materials.filter(m=>m.stock<150);
+  const quotesPend=S.quotes.filter(q=>q.status==='pendiente').length;
+  const queueActive=S.queue.filter(q=>q.status==='en cola').length;
+
+  let cards='';
+  cards+=`<div class="stat"><div class="t">Facturado este mes</div><div class="v">${money(collectable)}</div><div class="hint">${monthInv.length} facturas</div></div>`;
+  cards+=`<div class="stat ok"><div class="t">Cobrado</div><div class="v">${money(collected)}</div><div class="hint">${paid.length} pagadas</div></div>`;
+  cards+=`<div class="stat ${overdue.length?'bad':'warn'}"><div class="t">Por cobrar</div><div class="v">${money(pendAmt)}</div><div class="hint">${pendingAll.length} pendientes${overdue.length?` · ${overdue.length} vencidas (${money(overdueAmt)})`:''}</div></div>`;
+  cards+=`<div class="stat purple"><div class="t">Ganancia (cobrado - gastos)</div><div class="v">${money(profit)}</div><div class="hint">Gastos del mes: ${money(expM)}</div></div>`;
+
+  let alerts='';
+  if(overdue.length)alerts+=`<div class="alert bad">⚠️ Tienes ${overdue.length} factura(s) vencida(s) por ${money(overdueAmt)}. <a href="#" onclick="filterInvoices('vencida');return false">Ver</a></div>`;
+  if(lowStock.length)alerts+=`<div class="alert warn">🧵 Material bajo: ${lowStock.map(m=>esc(m.name)+' ('+m.stock+'g)').join(', ')}. <a href="#" onclick="navTo('materials');return false">Reponer</a></div>`;
+  if(quotesPend)alerts+=`<div class="alert info">📋 ${quotesPend} presupuesto(s) esperando respuesta. <a href="#" onclick="navTo('quotes');return false">Revisar</a></div>`;
+  if(queueActive)alerts+=`<div class="alert info">⚙️ ${queueActive} trabajo(s) en cola de impresión. <a href="#" onclick="navTo('queue');return false">Ver cola</a></div>`;
+
+  return `
+  <div class="stats-grid">${cards}</div>
+  ${alerts?`<div class="grid" style="margin-top:14px">${alerts}</div>`:''}
+  <div class="grid grid-2a" style="margin-top:14px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1rem">Últimos 6 meses</h3>
+        <div style="font-size:.72rem;color:var(--muted)">Cobrado vs facturado</div>
+      </div>
+      <div id="chart-box"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:1rem">Acciones rápidas</h3>
+      <div class="grid" style="grid-template-columns:1fr;gap:10px">
+        <button class="btn" onclick="newInvoice()">🧾 Nueva factura</button>
+        <button class="btn ghost" onclick="newQuote()">📋 Nuevo presupuesto</button>
+        <button class="btn ghost" onclick="navTo('calculator')">🧮 Cotizar pieza</button>
+        <button class="btn ghost" onclick="newExpense()">💸 Registrar gasto</button>
+        <button class="btn ghost" onclick="newClient()">👥 Nuevo cliente</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-2b" style="margin-top:14px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="font-size:1rem">Movimientos recientes</h3>
+      </div>
+      ${listRecent()}
+    </div>
+    <div class="card">
+      <h3 style="font-size:1rem">Top clientes</h3>
+      ${topClients()}
+    </div>
+  </div>`;
+}
+function listRecent(){
+  const evts=[];
+  S.invoices.forEach(i=>evts.push({d:i.date,txt:`🧾 Factura ${esc(i.number)} — ${esc(clientName(i.clientId))} — ${money(docTotals(i).total)}`}));
+  S.quotes.forEach(q=>evts.push({d:q.date,txt:`📋 Presupuesto ${esc(q.number)} — ${esc(clientName(q.clientId))}`}));
+  S.expenses.forEach(e=>evts.push({d:e.date,txt:`💸 Gasto: ${esc(e.desc)} — ${money(e.amount)}`}));
+  evts.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  const items=evts.slice(0,8).map(e=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem"><span>${e.txt}</span><span style="color:var(--muted2);white-space:nowrap">${fmtDate(e.d)}</span></div>`).join('');
+  return items||'<div class="empty"><div class="big">📭</div><p>Sin movimientos aún</p></div>';
+}
+function topClients(){
+  const agg={};
+  S.invoices.forEach(i=>{if(i.status==='anulada')return;const t=docTotals(i).total;agg[i.clientId]=(agg[i.clientId]||0)+t});
+  const list=Object.entries(agg).map(([id,total])=>({name:clientName(id),total})).sort((a,b)=>b.total-a.total).slice(0,5);
+  const max=list[0]?list[0].total:1;
+  if(!list.length)return '<div class="empty"><div class="big">👥</div><p>Aún no hay facturas</p></div>';
+  return list.map(c=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:4px"><span>${esc(c.name)}</span><span style="color:var(--muted)">${money(c.total)}</span></div><div style="background:var(--bg2);border-radius:6px;height:8px;overflow:hidden"><div style="width:${Math.max(4,c.total/max*100).toFixed(1)}%;height:100%;background:linear-gradient(90deg,var(--acc),var(--purple))"></div></div></div>`).join('');
+}
+/* Mini gráfico de barras de 6 meses (SVG, sin librerías) */
+function renderChart(){
+  const box=$('#chart-box');if(!box)return;
+  const months=[];const now=new Date();
+  for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);months.push({key:d.toISOString().slice(0,7),lbl:d.toLocaleDateString('es',{month:'short'})})}
+  const fact=months.map(m=>S.invoices.filter(i=>i.status!=='anulada'&&(i.date||'').slice(0,7)===m.key).reduce((a,i)=>a+docTotals(i).total,0));
+  const cob=months.map(m=>S.invoices.filter(i=>i.status==='pagada'&&(i.date||'').slice(0,7)===m.key).reduce((a,i)=>a+docTotals(i).total,0));
+  const max=Math.max(...fact,1);
+  const W=560,H=200,pad=30,bw=(W-2*pad)/months.length/3;
+  let bars='';
+  months.forEach((m,i)=>{
+    const x0=pad+i*((W-2*pad)/months.length);
+    const h1=fact[i]/max*(H-50),h2=cob[i]/max*(H-50);
+    bars+=`<g><rect x="${x0+4}" y="${H-30-h1}" width="${bw}" height="${Math.max(h1,1)}" rx="4" fill="#4f7cff" opacity=".45"><title>Facturado ${m.lbl}: ${money(fact[i])}</title></rect>
+    <rect x="${x0+8+bw}" y="${H-30-h2}" width="${bw}" height="${Math.max(h2,1)}" rx="4" fill="#2dd4a7"><title>Cobrado ${m.lbl}: ${money(cob[i])}</title></rect>
+    <text x="${x0+4+bw}" y="${H-10}" font-size="11" fill="#93a0c8" text-anchor="middle">${m.lbl}</text></g>`;
+  });
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Facturado vs cobrado últimos 6 meses">
+    ${bars}
+    <text x="${pad}" y="14" font-size="10" fill="#6b78a6">max ${money(max)}</text>
+  </svg>`;
+}
+
+/* ---------- FACTURAS ---------- */
+let invoiceFilter='todas';
+function filterInvoices(f){invoiceFilter=f;navTo('invoices')}
+function pgInvoices(){
+  const all=S.invoices.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const filtered=all.filter(i=>invoiceFilter==='todas'?true:(invoiceFilter==='vencida'?invoiceStatus(i)==='vencida':i.status===invoiceFilter));
+  const tabs=[['todas','Todas'],['pendiente','Pendientes'],['vencida','Vencidas'],['pagada','Pagadas'],['anulada','Anuladas']];
+  let totalTab='';
+  if(filtered.length)totalTab=`<div style="font-size:.78rem;color:var(--muted);margin:8px 2px 0">Listadas: ${filtered.length} · Total: ${money(filtered.reduce((a,i)=>a+docTotals(i).total,0))}</div>`;
+  const rows=filtered.map(i=>{
+    const st=invoiceStatus(i);const T=docTotals(i);
+    return `<tr>
+      <td><b>${esc(i.number)}</b><div class="mini">${fmtDate(i.date)}</div></td>
+      <td>${esc(clientName(i.clientId))}</td>
+      <td class="num">${money(T.total)}</td>
+      <td>${statusBadge(st)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" onclick="viewInvoice('${i.id}')" title="Ver">👁</button>
+        ${st!=='pagada'&&st!=='anulada'?`<button class="btn sm ok" onclick="markPaid('${i.id}')" title="Marcar pagada">✓</button>`:''}
+        ${st!=='anulada'?`<button class="btn sm warn" onclick="cancelInvoice('${i.id}')" title="Anular">⊘</button>`:''}
+      </td></tr>`;
+  }).join('');
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${tabs.map(([k,l])=>`<button class="btn sm ${invoiceFilter===k?'':'ghost'}" onclick="filterInvoices('${k}')">${l}</button>`).join('')}
+    </div>
+    <button class="btn" onclick="newInvoice()">➕ Nueva factura</button>
+  </div>
+  ${totalTab}
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Número / fecha</th><th>Cliente</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">🧾</div><p>No hay facturas con este filtro</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function viewInvoice(id){
+  const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  const c=clientById(i.clientId)||{name:'—',phone:'',email:'',taxId:'',address:''};
+  const T=docTotals(i);const st=invoiceStatus(i);
+  const body=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <div><b style="font-size:1.1rem">${esc(i.number)}</b> ${statusBadge(st)}</div>
+      <div style="font-size:.85rem;color:var(--muted)">${fmtDate(i.date)}${i.dueDate?' · vence '+fmtDate(i.dueDate):''}</div>
+    </div>
+    <div class="card" style="background:var(--bg2);margin-bottom:12px;font-size:.9rem;line-height:1.7">
+      <b>Cliente:</b> ${esc(c.name)}${c.contact?' ('+esc(c.contact)+')':''}<br>
+      ${c.taxId?'<b>CUIT/DNI:</b> '+esc(c.taxId)+'<br>':''}
+      ${c.email?'<b>Email:</b> '+esc(c.email)+'<br>':''}
+      ${c.phone?'<b>Tel:</b> '+esc(c.phone):''}
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Detalle</th><th>Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>
+    ${i.items.map(it=>`<tr><td>${esc(it.desc)}${it.material?'<div class="mini">'+esc(it.material)+'</div>':''}</td><td>${it.qty}</td><td class="num">${money(it.price)}</td><td class="num">${money(it.qty*it.price)}</td></tr>`).join('')}
+    <tr><td colspan="3" class="num"><b>Subtotal</b></td><td class="num"><b>${money(T.sub)}</b></td></tr>
+    ${T.disc?`<tr><td colspan="3" class="num">Descuento ${i.discountPct}%</td><td class="num">-${money(T.disc)}</td></tr>`:''}
+    ${T.vat?`<tr><td colspan="3" class="num">IVA ${S.settings.vatRate}%</td><td class="num">${money(T.vat)}</td></tr>`:''}
+    <tr><td colspan="3" class="num" style="color:var(--acc2)"><b>TOTAL</b></td><td class="num" style="color:var(--acc2)"><b>${money(T.total)}</b></td></tr>
+    </tbody></table></div>
+    ${i.method?`<div class="hint" style="margin-top:8px">Cobrado por: ${esc(i.method)}${i.paidDate?' el '+fmtDate(i.paidDate):''}</div>`:''}
+    ${i.notes?`<div class="hint" style="margin-top:8px">Notas: ${esc(i.notes)}</div>`:''}
+  `;
+  const foot=`<button class="btn ghost" onclick="closeModal()">Cerrar</button>
+    <button class="btn ghost" onclick="editInvoice('${i.id}')">✏️ Editar</button>
+    <button class="btn" onclick="printInvoice('${i.id}')">🖨️ Imprimir / PDF</button>
+    ${st!=='pagada'&&st!=='anulada'?`<button class="btn ok" onclick="markPaid('${i.id}')">✓ Marcar pagada</button>`:''}`;
+  openModal('Factura '+i.number,body,foot);
+}
+function markPaid(id){
+  const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  openModal('Cobro de factura', `
+    <div class="field"><label>Monto y método</label>
+      <div class="row"><input type="text" id="mp-method" placeholder="efectivo / transferencia / MercadoPago" value="efectivo"></div>
+    </div>
+    <div class="hint">Se marcará como pagada hoy (${fmtDate(todayISO())}) y se descuenta de \"por cobrar\".</div>`,
+    `<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn ok" onclick="doMarkPaid('${id}')">Confirmar</button>`);
+}
+function doMarkPaid(id){
+  const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  i.status='pagada';i.paidDate=todayISO();i.method=($('#mp-method').value||'efectivo');
+  log('Cobro factura '+i.number);saveDB();closeModal();renderPage();
+  toast('Factura '+i.number+' marcada como pagada ✓');
+}
+function cancelInvoice(id){
+  const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  if(i.status==='anulada')return;
+  confirmDlg('¿Anular la factura '+i.number+'? No contará para tus totales.',()=>{
+    i.status='anulada';log('Anulada '+i.number);saveDB();renderPage();toast('Factura anulada');
+  });
+}
+function printInvoice(id){
+  const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  const c=clientById(i.clientId)||{name:'—',taxId:'',address:'',phone:'',email:''};
+  const st=S.settings;const T=docTotals(i);
+  $('#print-area').innerHTML=`
+    <div class="pv-head">
+      <div class="co">${esc(st.bizName)}<small>${esc(st.owner)}${st.taxId?' · CUIT: '+esc(st.taxId):''}</small><small>${esc(st.phone)}${st.email?' · '+esc(st.email):''}</small><small>${esc(st.address)}</small></div>
+      <div style="text-align:right"><h2>FACTURA</h2><div style="font-size:12px">N° ${esc(i.number)}<br>Fecha: ${fmtDate(i.date)}${i.dueDate?'<br>Vence: '+fmtDate(i.dueDate):''}</div></div>
+    </div>
+    <div style="font-size:12px;margin-bottom:8px"><b>Cliente:</b> ${esc(c.name)}${c.taxId?' · CUIT: '+esc(c.taxId):''}${c.address?' · '+esc(c.address):''}</div>
+    <table><thead><tr><th>Detalle</th><th style="width:50px">Cant</th><th style="width:80px">Precio</th><th style="width:90px">Importe</th></tr></thead><tbody>
+    ${i.items.map(it=>`<tr><td>${esc(it.desc)}${it.material?' ('+esc(it.material)+')':''}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${money(it.qty*it.price)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="pv-tot"><table>
+      <tr><td>Subtotal</td><td style="text-align:right">${money(T.sub)}</td></tr>
+      ${T.disc?`<tr><td>Descuento ${i.discountPct}%</td><td style="text-align:right">-${money(T.disc)}</td></tr>`:''}
+      ${T.vat?`<tr><td>IVA ${st.vatRate}%</td><td style="text-align:right">${money(T.vat)}</td></tr>`:''}
+      <tr class="tt"><td>TOTAL</td><td style="text-align:right">${money(T.total)}</td></tr>
+    </table></div>
+    ${i.notes?`<div class="pv-notes">Notas: ${esc(i.notes)}</div>`:''}
+    <div class="pv-notes">${esc(st.paymentTerms)}</div>
+    <div class="pv-notes">${esc(st.notes)}</div>`;
+  window.print();
+}
+
+/* ---------- Form factura / presupuesto (compartido) ---------- */
+function docForm(type,id){
+  const isInv=type==='invoice';
+  const doc=isInv?(S.invoices.find(x=>x.id===id)):(S.quotes.find(x=>x.id===id));
+  const editing=!!doc;
+  const cl=editing?clientById(doc.clientId):null;
+  const items=editing?doc.items:[{desc:'',qty:1,price:0,material:'',hours:''}];
+  const vatOn=editing?doc.vatOn:S.settings.defaultVatOn;
+  const disc=editing?doc.discountPct:0;
+  const title=(isInv?'Factura ':'Presupuesto ')+(editing?doc.number:'nuevo');
+  openModal(title,`
+    <div class="field"><label>Cliente *</label>
+      <select id="df-client">${S.clients.map(c=>`<option value="${c.id}" ${cl&&cl.id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')||'<option value="">— crea un cliente primero —</option>'}</select>
+      ${S.clients.length?'':'<div class="hint">⚠️ Primero registra un cliente (Clientes → Nuevo). También puedes hacerlo desde aquí:</div>'}
+    </div>
+    ${!S.clients.length?`<div style="margin:-6px 0 10px"><button class="btn sm ghost" onclick="newClient(true)">➕ Crear cliente rápido</button></div>`:''}
+    <div class="field row2">
+      <div><label>Fecha</label><input type="date" id="df-date" value="${editing?doc.date:todayISO()}"></div>
+      ${isInv?`<div><label>Vencimiento</label><input type="date" id="df-due" value="${editing&&doc.dueDate?doc.dueDate:addDays(todayISO(),15)}"></div>`
+             :`<div><label>Válida hasta</label><input type="date" id="df-valid" value="${editing&&doc.validUntil?doc.validUntil:addDays(todayISO(),S.settings.quoteValidity)}"></div>`}
+    </div>
+    <div class="field"><label>Ítems — elige del catálogo o escribe libre</label>
+      <div id="df-items"></div>
+      <button class="btn sm ghost" style="margin-top:8px" onclick="addItemRow()">➕ Agregar ítem</button>
+    </div>
+    <div class="field row2">
+      <div><label>Descuento %</label><input type="number" id="df-disc" min="0" max="100" step="0.5" value="${disc}"></div>
+      <div style="display:flex;align-items:end;padding-bottom:2px"><label style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.85rem"><input type="checkbox" id="df-vat" ${vatOn?'checked':''} style="width:auto"> ¿Sumar IVA ${S.settings.vatRate}%?</label></div>
+    </div>
+    <div class="field"><label>Notas</label><textarea id="df-notes" placeholder="Acuerdos, entrega, acabados...">${editing?esc(doc.notes||''):''}</textarea></div>
+    <div id="df-totals" class="card" style="background:var(--bg2);font-size:.9rem"></div>
+  `,`
+    <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" onclick="saveDoc('${type}',${editing?`'${id}'`:'null'})">${editing?'Guardar cambios':'Emitir'} ${isInv?'factura':'presupuesto'}</button>
+  `);
+  window._dfItems=items.map(x=>({...x}));
+  renderDocItems();
+}
+function renderDocItems(){
+  const box=$('#df-items');
+  box.innerHTML=window._dfItems.map((it,i)=>`
+    <div class="item-row" style="display:grid;grid-template-columns:1fr 70px 110px;gap:8px;margin-bottom:8px;align-items:start">
+      <input list="dl-products" class="df-desc" placeholder="Descripción / pieza" value="${esc(it.desc)}" oninput="syncItem(${i},this.value,'desc')">
+      <input type="number" class="df-qty" min="0" step="any" placeholder="Cant" value="${it.qty||''}" oninput="syncItem(${i},this.value,'qty')">
+      <input type="number" class="df-price" min="0" step="any" placeholder="Precio unit." value="${it.price||''}" oninput="syncItem(${i},this.value,'price')">
+      <div style="grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input list="dl-materials" class="df-mat" placeholder="Material" style="flex:1;min-width:90px" value="${esc(it.material||'')}" oninput="syncItem(${i},this.value,'material')">
+        <input type="number" class="df-hours" min="0" step="any" placeholder="Horas máq." style="width:90px" value="${it.hours||''}" oninput="syncItem(${i},this.value,'hours')">
+        <button class="btn sm bad" style="margin-left:auto" onclick="removeItemRow(${i})">🗑</button>
+      </div>
+    </div>`).join('');
+  updateDocTotals();
+}
+function syncItem(i,val,field){
+  window._dfItems[i][field]=field==='desc'||field==='material'?val:(val===''?'':Number(val));
+  updateDocTotals();
+}
+function removeItemRow(i){window._dfItems.splice(i,1);renderDocItems()}
+function addItemRow(){window._dfItems.push({desc:'',qty:1,price:0,material:'',hours:''});renderDocItems()}
+function updateDocTotals(){
+  const el=$('#df-totals');if(!el)return;
+  const items=window._dfItems;
+  const sub=items.reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.price)||0),0);
+  const discPct=Number($('#df-disc')?.value)||0;
+  const disc=sub*discPct/100;const net=sub-disc;
+  const vat=$('#df-vat')?.checked?(net*S.settings.vatRate/100):0;
+  el.innerHTML=`Subtotal: <b>${money(sub)}</b>${disc?` · Descuento: <b>-${money(disc)}</b>`:''}${vat?` · IVA: <b>${money(vat)}</b>`:''} · <span style="color:var(--acc2)">TOTAL: <b>${money(net+vat)}</b></span>`;
+}
+function collectDocForm(){
+  const items=window._dfItems.filter(i=>i.desc.trim()&&i.qty>0);
+  if(!items.length)throw new Error('Agrega al menos un ítem con descripción y cantidad');
+  if(!S.clients.length)throw new Error('Primero registra un cliente');
+  const disc=Number($('#df-disc').value)||0;
+  const vatOn=$('#df-vat').checked;
+  const notes=$('#df-notes').value.trim();
+  return {items,discountPct:disc,vatOn,notes,
+    clientId:$('#df-client').value,
+    date:$('#df-date').value||todayISO()};
+}
+function saveDoc(type,id){
+  try{
+    const d=collectDocForm();
+    if(type==='invoice'){
+      const due=$('#df-due').value||addDays(d.date,15);
+      if(id){
+        const inv=S.invoices.find(x=>x.id===id);
+        Object.assign(inv,{items:d.items,discountPct:d.discountPct,vatOn:d.vatOn,notes:d.notes,clientId:d.clientId,date:d.date,dueDate:due});
+        log('Editada factura '+inv.number);
+      }else{
+        const inv={id:uid(),number:nextInvoiceNumber(),...d,dueDate:due,status:'pendiente',paidDate:null,method:''};
+        S.invoices.push(inv);S.settings.nextInvoice++;
+        log('Emitida factura '+inv.number);
+        maybeAskQueue(inv);
+      }
+    }else{
+      const valid=$('#df-valid').value||addDays(d.date,S.settings.quoteValidity);
+      if(id){
+        const q=S.quotes.find(x=>x.id===id);
+        Object.assign(q,{items:d.items,discountPct:d.discountPct,vatOn:d.vatOn,notes:d.notes,clientId:d.clientId,date:d.date,validUntil:valid});
+        log('Editado presupuesto '+q.number);
+      }else{
+        const q={id:uid(),number:nextQuoteNumber(),...d,validUntil:valid,status:'pendiente'};
+        S.quotes.push(q);S.settings.nextQuote++;
+        log('Emitido presupuesto '+q.number);
+      }
+    }
+    saveDB();closeModal();renderPage();
+    toast((type==='invoice'?'Factura ':'Presupuesto ')+(id?'guardado':'creado')+' ✓');
+  }catch(e){toast(e.message,'bad')}
+}
+/* Convertir presupuesto → factura */
+function quoteToInvoice(qid){
+  const q=S.quotes.find(x=>x.id===qid);if(!q)return;
+  if(q.status!=='aceptado'&&q.status!=='pendiente')return toast('Solo presupuestos pendientes o aceptados','warn');
+  const inv={id:uid(),number:nextInvoiceNumber(),clientId:q.clientId,date:todayISO(),dueDate:addDays(todayISO(),15),
+    items:q.items.map(x=>({...x})),discountPct:q.discountPct,vatOn:q.vatOn,notes:q.notes||'De presupuesto '+q.number,
+    status:'pendiente',paidDate:null,method:''};
+  S.invoices.push(inv);S.settings.nextInvoice++;
+  q.status='facturado';log('Presupuesto '+q.number+' → factura '+inv.number);
+  saveDB();renderPage();
+  toast('Factura '+inv.number+' creada desde el presupuesto ✓');
+}
+function maybeAskQueue(inv){
+  // sugerir mandar a cola de impresión los ítems con horas de máquina
+  const hasHours=inv.items.some(i=>Number(i.hours)>0);
+  if(hasHours)setTimeout(()=>confirmDlg('¿Agregar estos trabajos a la cola de impresión?',()=>{
+    inv.items.forEach(it=>{if(Number(it.hours)>0)S.queue.push({id:uid(),desc:it.desc,clientId:inv.clientId,invoiceId:inv.id,hours:Number(it.hours),status:'en cola',created:todayISO()})});
+    saveDB();renderPage();toast('Trabajos agregados a la cola ⚙️');
+  }),50);
+}
+function newInvoice(){docForm('invoice')}
+function editInvoice(id){docForm('invoice',id)}
+function newQuote(){docForm('quote')}
+function editQuote(id){docForm('quote',id)}
+
+/*__PDF_ENGINE_START__*/
+/* PDF — Generador propio (JS puro, sin dependencias; funciona offline).
+   PDF 1.4 · A4 (595×842 pt) · Helvetica estándar · WinAnsiEncoding (acentos y ñ OK). */
+const PDF=(()=>{
+  /* ---- Texto → WinAnsi (latin-1) con escapes de cadena PDF ---- */
+  const pdfEsc=s=>String(s??'')
+    .replace(/[\u2018\u2019]/g,"'")
+    .replace(/[\u201C\u201D]/g,'"')
+    .replace(/[\u2013\u2014]/g,'-')
+    .replace(/\u2026/g,'...')
+    .replace(/\u00A0/g,' ')
+    .replace(/\u2022/g,'\u00B7')
+    .replace(/\u20AC/g,'EUR ')
+    .replace(/\u2192/g,'->')
+    .replace(/[^\u0000-\u00FF]/g,'')   // lo que Helvetica no dibuja (emojis etc.) queda fuera del PDF
+    .replace(/\\/g,'\\\\')
+    .replace(/\(/g,'\\(')
+    .replace(/\)/g,'\\)');
+  const enc=s=>{ // tras pdfEsc todo caracter queda en 0x00-0xFF = byte WinAnsi directo
+    s=pdfEsc(s);let out='';
+    for(let i=0;i<s.length;i++){const cp=s.charCodeAt(i);out+=String.fromCharCode(cp>255?63:cp)}
+    return out;
+  };
+  const pdfNum=n=>String(Math.round((Number(n)||0)*100)/100);
+  /* ---- Anchos Helvetica (1/1000 em) para medir y envolver texto ---- */
+  const W={32:278,33:278,34:355,35:556,36:556,37:889,38:667,39:191,40:333,41:333,42:389,43:584,44:278,45:333,46:278,47:278,48:556,49:556,50:556,51:556,52:556,53:556,54:556,55:556,56:556,57:556,58:278,59:278,60:584,61:584,62:584,63:556,64:1015,65:667,66:667,67:722,68:722,69:667,70:611,71:778,72:722,73:278,74:500,75:667,76:556,77:833,78:722,79:778,80:667,81:778,82:722,83:667,84:611,85:722,86:667,87:944,88:667,89:667,90:611,91:278,92:278,93:278,94:469,95:556,96:333,97:556,98:556,99:500,100:556,101:556,102:278,103:533,104:556,105:222,106:222,107:500,108:222,109:833,110:556,111:556,112:556,113:556,114:333,115:500,116:278,117:556,118:500,119:722,120:500,121:500,122:500,123:334,124:260,125:334,126:584,161:333,162:556,163:889,164:611,165:722,166:280,167:556,168:333,169:737,170:370,171:556,172:584,173:333,174:737,175:333,176:400,177:584,178:584,179:584,180:333,181:611,182:556,183:278,184:333,185:365,186:556,187:834,188:834,189:834,190:834,191:611,192:733,193:733,194:733,195:733,196:733,197:733,198:994,199:722,200:722,201:722,202:722,203:722,204:722,205:722,206:722,207:722,208:722,209:733,210:778,211:778,212:778,213:778,214:778,215:584,216:778,217:733,218:733,219:733,220:733,221:611,222:667,223:611,224:556,225:556,226:556,227:556,228:556,229:556,230:944,231:500,232:556,233:556,234:556,235:556,236:278,237:278,238:278,239:278,240:556,241:556,242:556,243:556,244:556,245:556,246:556,247:549,248:500,249:556,250:556,251:556,252:556,253:500,254:500,255:500};
+  const textW=(s,size)=>{const t=enc(String(s??''));let w=0;for(let i=0;i<t.length;i++)w+=(W[t.charCodeAt(i)]||500);return w*size/1000};
+  const rg=h=>{const v=parseInt(String(h).replace('#',''),16);return((v>>16)&255)/255+' '+((v>>8)&255)/255+' '+(v&255)/255+' rg'};
+  /* ---- Páginas y operaciones de dibujo ---- */
+  let pages=[],cur=null;
+  const newPage=()=>{cur={ops:[]};pages.push(cur)};
+  const text=(x,y,size,opt={})=>{
+    const s=opt.s??'';if(!s)return;
+    const w=textW(s,size);let xx=x;
+    if(opt.a==='right')xx=x-w;else if(opt.a==='center')xx=x-w/2;
+    cur.ops.push('BT '+(opt.c?rg(opt.c):'0 0 0 rg')+' /'+(opt.b?'F2':'F1')+' '+pdfNum(size)+' Tf '+pdfNum(xx)+' '+pdfNum(y)+' Td ('+enc(s)+') Tj ET');
+  };
+  const line=(x1,y1,x2,y2,c,w)=>{
+    const v=parseInt(String(c||'#999999').replace('#',''),16);
+    cur.ops.push(((v>>16)&255)/255+' '+((v>>8)&255)/255+' '+(v&255)/255+' RG '+pdfNum(w||0.7)+' w '+pdfNum(x1)+' '+pdfNum(y1)+' m '+pdfNum(x2)+' '+pdfNum(y2)+' l S');
+  };
+  const rect=(x,y,w,h,c)=>cur.ops.push(rg(c)+' '+pdfNum(x)+' '+pdfNum(y)+' '+pdfNum(w)+' '+pdfNum(h)+' re f');
+  const wrapLines=(s,size,maxW)=>{
+    const words=String(s??'').split(/\s+/).filter(Boolean);
+    if(!words.length)return[];
+    const lines=[];let ln='';
+    for(const wd of words){
+      const t=ln?ln+' '+wd:wd;
+      if(textW(t,size)<=maxW){ln=t;continue}
+      if(ln){lines.push(ln);ln=''}
+      let rest=wd;                      // palabra más ancha que la columna: cortar
+      while(textW(rest,size)>maxW&&rest.length>1){
+        let k=rest.length;
+        while(k>1&&textW(rest.slice(0,k),size)>maxW)k--;
+        lines.push(rest.slice(0,k));rest=rest.slice(k);
+      }
+      ln=rest;
+    }
+    if(ln)lines.push(ln);
+    return lines;
+  };
+  const wrap=(x,y,size,s,maxW,lh,opt={})=>{
+    const ls=wrapLines(s,size,maxW);
+    ls.forEach((l,i)=>text(x,y-i*lh,size,{...opt,s:l}));
+    return y-(ls.length-1)*lh;
+  };
+  /* ---- Ensamblado del archivo PDF (xref real; todo el contenido es latin-1 → length = bytes) ---- */
+  const build=()=>{
+    const bodies=[];
+    bodies.push('<< /Type /Catalog /Pages 2 0 R >>');
+    bodies.push('<< /Type /Pages /Kids ['+pages.map((_,i)=>(6+2*i)+' 0 R').join(' ')+'] /Count '+pages.length+' >>');
+    bodies.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    bodies.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    pages.forEach((pg,i)=>{
+      const content=pg.ops.join('\n');
+      bodies.push('<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+      bodies.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(5+2*i)+' 0 R >>');
+    });
+    let out='%PDF-1.4\n%\u00E7\u00F3\u00CF\u00D1\n';
+    const offs=[];
+    bodies.forEach((b,i)=>{offs[i]=out.length;out+=(i+1)+' 0 obj\n'+b+'\nendobj\n'});
+    const xr=out.length;
+    out+='xref\n0 '+(bodies.length+1)+'\n0000000000 65535 f \n';
+    offs.forEach(o=>{out+=String(o).padStart(10,'0')+' 00000 n \n'});
+    out+='trailer\n<< /Size '+(bodies.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
+    const bytes=new Uint8Array(out.length);
+    for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+    return bytes;
+  };
+  /* ---- Dibujo del presupuesto (A4, márgenes 40/555) ---- */
+  const buildQuotePDF=(q,ctx)=>{
+    const st=ctx.S.settings;
+    const c=ctx.clientById(q.clientId)||{name:'—',contact:'',phone:'',email:'',taxId:'',address:''};
+    const T=ctx.docTotals(q);
+    const PW=595,PH=842,ML=40,MR=555,MT=48,MB=64;
+    const DARK='#1c2430',MUT='#5c6b7a',ACC='#d97a2f',LINE='#d9dee6';
+    const iR=MR-6,PW2=92,IW=94,QW=42;         // bordes derechos: importe/precio, anchos
+    const pR=iR-IW,qR=pR-PW2,qL=qR-QW;
+    const dW=qL-ML-12;                         // ancho de la columna detalle
+    pages=[];newPage();
+    let y=PH-MT;
+    text(ML,y,16,{b:1,s:st.bizName,c:DARK});
+    text(MR,y,16,{b:1,a:'right',s:'PRESUPUESTO',c:ACC});
+    y-=19;
+    text(ML,y,9,{s:st.owner||'',c:MUT});
+    text(MR,y,9,{a:'right',s:'N° '+q.number,c:MUT});
+    let yL=y-12,yR=y-12;
+    [st.taxId?'CUIT: '+st.taxId:'',st.phone?st.phone+(st.email?' · '+st.email:''):'',st.address||''].filter(Boolean)
+      .forEach(s=>{text(ML,yL,8.5,{s,c:MUT});yL-=10});
+    text(MR,yR,8.5,{a:'right',s:'Fecha: '+ctx.fmtDate(q.date),c:MUT});yR-=10;
+    if(q.validUntil){text(MR,yR,8.5,{a:'right',s:'Válido hasta: '+ctx.fmtDate(q.validUntil),c:MUT});yR-=10}
+    y=Math.min(yL,yR)-8;
+    line(ML,y,MR,y,LINE,0.8);y-=22;
+    /* Cliente */
+    text(ML,y,8,{b:1,s:'CLIENTE',c:ACC});y-=13;
+    text(ML,y,11.5,{b:1,s:c.name,c:DARK});let cy=y-14;
+    [c.contact?'At.: '+c.contact:'',c.address||'',c.phone?'Tel: '+c.phone:'',c.email||'',c.taxId?'CUIT: '+c.taxId:''].filter(Boolean)
+      .forEach(s=>{text(ML,cy,8.5,{s,c:MUT});cy-=10});
+    y=Math.min(cy,y-18);
+    /* Tabla de ítems (con encabezado repetido en cada página) */
+    const header=()=>{
+      rect(ML,y-4,MR-ML,17,'#eef1f6');
+      text(ML+6,y,8,{b:1,s:'DETALLE',c:'#3a4756'});
+      text(qR,y,8,{b:1,a:'right',s:'CANT.',c:'#3a4756'});
+      text(pR,y,8,{b:1,a:'right',s:'PRECIO',c:'#3a4756'});
+      text(iR,y,8,{b:1,a:'right',s:'IMPORTE',c:'#3a4756'});
+      y-=17;
+    };
+    header();
+    (Array.isArray(q.items)?q.items:[]).forEach((it,i)=>{
+      const dLines=wrapLines(it.desc,9,dW);
+      const mat=it.material?('Material: '+it.material):'';
+      const h=Math.max(20,8+dLines.length*11+(mat?10:0)+4);
+      if(y-h<MB){newPage();y=PH-MT;header()}
+      const top=y;
+      if(i%2===0)rect(ML,top-h,MR-ML,h,'#f8fafc');
+      let ty=top-13;
+      dLines.forEach(l=>{text(ML+6,ty,9,{s:l,c:'#202b38'});ty-=11});
+      if(mat){text(ML+6,ty,8,{s:mat,c:MUT})}
+      text(qR,top-13,9,{a:'right',s:String(it.qty??''),c:'#202b38'});
+      text(pR,top-13,9,{a:'right',s:ctx.money(it.price),c:'#202b38'});
+      text(iR,top-13,9,{a:'right',s:ctx.money((Number(it.qty)||0)*(Number(it.price)||0)),c:'#202b38'});
+      y=top-h;
+    });
+    line(ML,y,MR,y,LINE,0.8);y-=14;
+    /* Totales */
+    const tot=[['Subtotal',ctx.money(T.sub)]];
+    if(T.disc)tot.push(['Descuento '+(q.discountPct||0)+'%','-'+ctx.money(T.disc)]);
+    if(T.vat)tot.push(['IVA '+st.vatRate+'%',ctx.money(T.vat)]);
+    if(y-(tot.length+1)*16-14<MB){newPage();y=PH-MT}
+    tot.forEach(([l,v])=>{text(qL,y,9,{s:l,c:MUT});text(iR,y,9,{a:'right',s:v,c:'#202b38'});y-=14});
+    rect(qL-10,y-5,iR-qL+10,18,ACC);
+    text(qL,y+0.5,10.5,{b:1,s:'TOTAL',c:'#ffffff'});
+    text(iR,y+0.5,10.5,{b:1,a:'right',s:ctx.money(T.total),c:'#ffffff'});
+    y-=28;
+    /* Notas y condiciones */
+    const block=(title,body,color)=>{
+      if(!body)return;
+      const ls=wrapLines(body,8.5,MR-ML);
+      if(y-(ls.length+2)*10.5-8<MB){newPage();y=PH-MT}
+      if(title){text(ML,y,8.5,{b:1,s:title,c:DARK});y-=11.5}
+      ls.forEach(l=>{text(ML,y,8.5,{s:l,c:color});y-=10.5});
+      y-=7;
+    };
+    block('Notas',q.notes,'#202b38');
+    block('Condiciones de pago',st.paymentTerms,'#202b38');
+    block('',st.notes,MUT);
+    /* Pie en todas las páginas */
+    pages.forEach((pg,i)=>{
+      const keep=cur;cur=pg;
+      line(ML,50,MR,50,'#eef1f6',0.6);
+      text(ML,40,7.5,{s:st.bizName+' · Presupuesto '+q.number,c:'#9aa5b1'});
+      text(MR,40,7.5,{a:'right',s:'Página '+(i+1)+' de '+pages.length,c:'#9aa5b1'});
+      cur=keep;
+    });
+    return build();
+  };
+  return {buildQuotePDF};
+})();
+/*__PDF_ENGINE_END__*/
+
+/* ---------- Acciones: PDF, impresión y WhatsApp para presupuestos ---------- */
+function quoteCtx(){return{S:S,clientById:clientById,docTotals:docTotals,money:money,fmtDate:fmtDate}}
+function pdfName(q){return('Presupuesto-'+q.number+'.pdf').replace(/[^\w\-.]+/g,'_')}
+function saveAs(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function downloadQuotePDF(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  try{
+    const bytes=PDF.buildQuotePDF(q,quoteCtx());
+    saveAs(new Blob([bytes],{type:'application/pdf'}),pdfName(q));
+    log('PDF de '+q.number+' descargado');saveDB();
+    toast('PDF '+q.number+' descargado ✓');
+  }catch(e){toast('No se pudo generar el PDF: '+e.message,'bad')}
+}
+function printQuote(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const c=clientById(q.clientId)||{name:'—',taxId:'',address:'',phone:'',email:''};
+  const st=S.settings,T=docTotals(q);
+  $('#print-area').innerHTML=`
+    <div class="pv-head">
+      <div class="co">${esc(st.bizName)}<small>${esc(st.owner)}${st.taxId?' · CUIT: '+esc(st.taxId):''}</small><small>${esc(st.phone)}${st.email?' · '+esc(st.email):''}</small><small>${esc(st.address)}</small></div>
+      <div style="text-align:right"><h2>PRESUPUESTO</h2><div style="font-size:12px">N° ${esc(q.number)}<br>Fecha: ${fmtDate(q.date)}${q.validUntil?'<br>Válido hasta: '+fmtDate(q.validUntil):''}</div></div>
+    </div>
+    <div style="font-size:12px;margin-bottom:8px"><b>Cliente:</b> ${esc(c.name)}${c.contact?' · At.: '+esc(c.contact):''}${c.taxId?' · CUIT: '+esc(c.taxId):''}${c.address?' · '+esc(c.address):''}</div>
+    <table><thead><tr><th>Detalle</th><th style="width:50px">Cant</th><th style="width:80px">Precio</th><th style="width:90px">Importe</th></tr></thead><tbody>
+    ${q.items.map(it=>`<tr><td>${esc(it.desc)}${it.material?' ('+esc(it.material)+')':''}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${money(it.qty*it.price)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="pv-tot"><table>
+      <tr><td>Subtotal</td><td style="text-align:right">${money(T.sub)}</td></tr>
+      ${T.disc?`<tr><td>Descuento ${q.discountPct}%</td><td style="text-align:right">-${money(T.disc)}</td></tr>`:''}
+      ${T.vat?`<tr><td>IVA ${st.vatRate}%</td><td style="text-align:right">${money(T.vat)}</td></tr>`:''}
+      <tr class="tt"><td>TOTAL</td><td style="text-align:right">${money(T.total)}</td></tr>
+    </table></div>
+    ${q.notes?`<div class="pv-notes">Notas: ${esc(q.notes)}</div>`:''}
+    <div class="pv-notes">${esc(st.paymentTerms)}</div>
+    <div class="pv-notes">${esc(st.notes)}</div>`;
+  window.print();
+}
+async function sendQuoteWA(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const c=clientById(q.clientId)||{};
+  const T=docTotals(q);
+  const lines=['Hola'+(c.contact?' '+c.contact:'')+'! Te comparto el presupuesto *'+q.number+'* de '+S.settings.bizName+':',''];
+  (Array.isArray(q.items)?q.items:[]).forEach(it=>lines.push('· '+it.desc+' x'+it.qty+': '+money((Number(it.qty)||0)*(Number(it.price)||0))));
+  lines.push('','*TOTAL: '+money(T.total)+'*');
+  if(q.validUntil)lines.push('Válido hasta el '+fmtDate(q.validUntil)+'.');
+  if(q.notes)lines.push(q.notes);
+  lines.push('','Quedo a disposición ante cualquier consulta. ¡Gracias!');
+  const msg=lines.join('\n');
+  /* 1) Nativo (Android/iOS): hoja de compartir con el PDF adjunto → elegir WhatsApp */
+  try{
+    if(navigator.share&&navigator.canShare){
+      const file=new File([PDF.buildQuotePDF(q,quoteCtx())],pdfName(q),{type:'application/pdf'});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({title:'Presupuesto '+q.number,text:msg,files:[file]});
+        log('Presupuesto '+q.number+' compartido (WhatsApp)');saveDB();
+        return;
+      }
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  /* 2) Respaldo (PC / navegadores sin compartir archivos): descargar el PDF
+        y abrir WhatsApp con el mensaje listo para pegar/adjuntar */
+  try{downloadQuotePDF(id)}catch(e){}
+  const digits=(c.phone||'').replace(/\D/g,'');
+  let phone=digits;                          // Argentina: 10 dígitos → +54; 011... → 5411...
+  if(digits.length===10)phone=digits[0]==='0'?'54'+digits.slice(1):'54'+digits;
+  else if(digits.length===11&&digits[0]==='0')phone='54'+digits.slice(1);
+  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');
+  log('WhatsApp preparado para '+q.number);saveDB();
+  toast(phone?'PDF descargado ✓ Adjuntalo en el chat de WhatsApp':'Cliente sin teléfono: elegí el contacto en WhatsApp');
+}
+
+</script>
+
+
+<script>
+/* ============================================================
+   Pewma — Módulos restantes
+   ============================================================ */
+
+/* ---------- PRESUPUESTOS ---------- */
+function pgQuotes(){
+  const all=S.quotes.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const rows=all.map(q=>{
+    const T=docTotals(q);
+    return `<tr>
+      <td><b>${esc(q.number)}</b><div class="mini">${fmtDate(q.date)}${q.validUntil?' → válido hasta '+fmtDate(q.validUntil):''}</div></td>
+      <td>${esc(clientName(q.clientId))}</td>
+      <td class="num">${money(T.total)}</td>
+      <td>${statusBadge(q.status)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" onclick="viewQuote('${q.id}')" title="Ver">👁</button>
+        <button class="btn sm ghost" onclick="editQuote('${q.id}')" title="Editar">✏️</button>
+        ${q.status==='pendiente'?`<button class="btn sm ok" onclick="setQuoteStatus('${q.id}','aceptado')" title="Aceptar">✓</button>
+        <button class="btn sm bad" onclick="setQuoteStatus('${q.id}','rechazado')" title="Rechazar">✕</button>`:''}
+        ${q.status==='aceptado'?`<button class="btn sm" onclick="quoteToInvoice('${q.id}')" title="Convertir en factura">→ 🧾</button>`:''}
+        <button class="btn sm bad" onclick="delDoc('quotes','${q.id}','${esc(q.number)}')" title="Eliminar">🗑</button>
+      </td></tr>`;
+  }).join('');
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="color:var(--muted);font-size:.85rem">Cuando un cliente acepta, conviértelo en factura en un toque. Para enviarlo: ábrelo (👁) y usá PDF o WhatsApp.</div>
+    <button class="btn" onclick="newQuote()">➕ Nuevo presupuesto</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Número</th><th>Cliente</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">📋</div><p>Sin presupuestos aún. ¡Crea el primero!</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function viewQuote(id){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  const T=docTotals(q);
+  const body=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <div><b style="font-size:1.1rem">${esc(q.number)}</b> ${statusBadge(q.status)}</div>
+      <div style="font-size:.85rem;color:var(--muted)">${fmtDate(q.date)}${q.validUntil?' · válido hasta '+fmtDate(q.validUntil):''}</div>
+    </div>
+    <div class="card" style="background:var(--bg2);margin-bottom:12px;font-size:.9rem"><b>Cliente:</b> ${esc(clientName(q.clientId))}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn sm ghost" onclick="printQuote('${q.id}')" title="Imprimir">🖨️ Imprimir</button>
+      <button class="btn sm" onclick="downloadQuotePDF('${q.id}')" title="Guardar PDF">📄 Guardar PDF</button>
+      <button class="btn sm ok" onclick="sendQuoteWA('${q.id}')" title="Enviar por WhatsApp">📤 Enviar por WhatsApp</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Detalle</th><th>Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead><tbody>
+    ${q.items.map(it=>`<tr><td>${esc(it.desc)}${it.material?'<div class="mini">'+esc(it.material)+'</div>':''}</td><td>${it.qty}</td><td class="num">${money(it.price)}</td><td class="num">${money(it.qty*it.price)}</td></tr>`).join('')}
+    <tr><td colspan="3" class="num"><b>Subtotal</b></td><td class="num"><b>${money(T.sub)}</b></td></tr>
+    ${T.disc?`<tr><td colspan="3" class="num">Descuento ${q.discountPct}%</td><td class="num">-${money(T.disc)}</td></tr>`:''}
+    ${T.vat?`<tr><td colspan="3" class="num">IVA ${S.settings.vatRate}%</td><td class="num">${money(T.vat)}</td></tr>`:''}
+    <tr><td colspan="3" class="num" style="color:var(--acc2)"><b>TOTAL</b></td><td class="num" style="color:var(--acc2)"><b>${money(T.total)}</b></td></tr>
+    </tbody></table></div>
+    ${q.notes?`<div class="hint" style="margin-top:8px">Notas: ${esc(q.notes)}</div>`:''}`;
+  const foot=`<button class="btn ghost" onclick="closeModal()">Cerrar</button>
+    <button class="btn ghost" onclick="editQuote('${q.id}')">✏️ Editar</button>
+    ${q.status==='pendiente'?`<button class="btn ok" onclick="setQuoteStatus('${q.id}','aceptado')">✓ Aceptado</button><button class="btn bad" onclick="setQuoteStatus('${q.id}','rechazado')">✕ Rechazado</button>`:''}
+    ${q.status==='aceptado'?`<button class="btn" onclick="quoteToInvoice('${q.id}')">→ Convertir en factura</button>`:''}`;
+  openModal('Presupuesto '+q.number,body,foot);
+}
+function setQuoteStatus(id,st){
+  const q=S.quotes.find(x=>x.id===id);if(!q)return;
+  q.status=st;log('Presupuesto '+q.number+': '+st);saveDB();closeModal();renderPage();
+  toast('Presupuesto '+q.number+' marcado como '+st);
+}
+function delDoc(arrName,id,label){
+  confirmDlg('¿Eliminar '+label+'? Esta acción no se puede deshacer.',()=>{
+    S[arrName]=S[arrName].filter(x=>x.id!==id);saveDB();renderPage();toast('Eliminado');
+  });
+}
+
+/* ---------- CLIENTES ---------- */
+function pgClients(){
+  const rows=S.clients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
+    const invs=S.invoices.filter(i=>i.clientId===c.id&&i.status!=='anulada');
+    const total=invs.reduce((a,i)=>a+docTotals(i).total,0);
+    const pend=invs.filter(i=>i.status==='pendiente'||i.status==='vencida').length;
+    return `<tr>
+      <td><b>${esc(c.name)}</b>${c.contact?'<div class="mini">'+esc(c.contact)+'</div>':''}</td>
+      <td>${c.phone?esc(c.phone):'—'}<div class="mini">${esc(c.email||'')}</div></td>
+      <td class="num">${money(total)}</td>
+      <td>${pend?`<span class="badge warn">${pend} pend.</span>`:'<span class="badge ok">al día</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" onclick="viewClient('${c.id}')" title="Ver">👁</button>
+        <button class="btn sm ghost" onclick="editClient('${c.id}')" title="Editar">✏️</button>
+        <button class="btn sm bad" onclick="delClient('${c.id}')" title="Eliminar">🗑</button>
+      </td></tr>`;
+  }).join('');
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <input id="client-search" placeholder="🔍 Buscar cliente..." oninput="clientSearch(this.value)" style="background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;min-width:200px;flex:1;max-width:320px">
+    <button class="btn" onclick="newClient()">➕ Nuevo cliente</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl" id="clients-table">
+    <thead><tr><th>Cliente</th><th>Contacto</th><th class="num">Facturado</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">👥</div><p>Sin clientes aún</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function clientSearch(q){
+  q=q.toLowerCase();
+  $$('#clients-table tbody tr').forEach(r=>{
+    if(r.querySelector('.empty'))return;
+    r.style.display=r.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+function clientForm(id){
+  const c=id?clientById(id):null;
+  openModal(c?'Editar cliente':'Nuevo cliente',`
+    <div class="field"><label>Nombre / razón social *</label><input id="cf-name" value="${c?esc(c.name):''}" placeholder="Ej: Juan Pérez o Estudio D3"></div>
+    <div class="field row2">
+      <div><label>Teléfono</label><input id="cf-phone" value="${c?esc(c.phone||''):''}"></div>
+      <div><label>Email</label><input type="email" id="cf-email" value="${c?esc(c.email||''):''}"></div>
+    </div>
+    <div class="field row2">
+      <div><label>CUIT / DNI / RUC</label><input id="cf-taxid" value="${c?esc(c.taxId||''):''}"></div>
+      <div><label>Contacto (opcional)</label><input id="cf-contact" value="${c?esc(c.contact||''):''}"></div>
+    </div>
+    <div class="field"><label>Dirección</label><input id="cf-address" value="${c?esc(c.address||''):''}"></div>
+    <div class="field"><label>Notas</label><textarea id="cf-notes">${c?esc(c.notes||''):''}</textarea></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveClient(${c?`'${c.id}'`:'null'})">Guardar</button>`,
+  c?null:'client');
+}
+function newClient(keepModal){clientForm(null)}
+function editClient(id){clientForm(id)}
+function saveClient(id){
+  const name=$('#cf-name').value.trim();
+  if(!name)return toast('El nombre es obligatorio','bad');
+  const data={name,phone:$('#cf-phone').value.trim(),email:$('#cf-email').value.trim(),taxId:$('#cf-taxid').value.trim(),contact:$('#cf-contact').value.trim(),address:$('#cf-address').value.trim(),notes:$('#cf-notes').value.trim()};
+  if(id){Object.assign(clientById(id),data);log('Cliente editado: '+name)}
+  else{S.clients.push({id:uid(),created:todayISO(),...data});log('Cliente nuevo: '+name)}
+  saveDB();closeModal();renderPage();toast('Cliente guardado ✓');
+}
+function viewClient(id){
+  const c=clientById(id);if(!c)return;
+  const invs=S.invoices.filter(i=>i.clientId===id&&i.status!=='anulada').sort((a,b)=>b.date.localeCompare(a.date));
+  const qs=S.quotes.filter(q=>q.clientId===id);
+  const total=invs.reduce((a,i)=>a+docTotals(i).total,0);
+  openModal(c.name,`
+    <div class="card" style="background:var(--bg2);font-size:.9rem;line-height:1.8;margin-bottom:12px">
+      ${c.contact?'<b>Contacto:</b> '+esc(c.contact)+'<br>':''}
+      ${c.phone?'<b>Tel:</b> '+esc(c.phone)+'<br>':''}
+      ${c.email?'<b>Email:</b> '+esc(c.email)+'<br>':''}
+      ${c.taxId?'<b>CUIT/DNI:</b> '+esc(c.taxId)+'<br>':''}
+      ${c.address?'<b>Dirección:</b> '+esc(c.address)+'<br>':''}
+      ${c.notes?'<b>Notas:</b> '+esc(c.notes)+'<br>':''}
+      <b>Total facturado:</b> ${money(total)} (${invs.length} facturas${qs.length?' · '+qs.length+' presupuestos':''})
+    </div>
+    ${invs.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factura</th><th>Fecha</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>
+      ${invs.slice(0,8).map(i=>`<tr><td><b>${esc(i.number)}</b></td><td>${fmtDate(i.date)}</td><td class="num">${money(docTotals(i).total)}</td><td>${statusBadge(invoiceStatus(i))}</td></tr>`).join('')}
+    </tbody></table></div>`:'<div class="empty"><p>Sin facturas todavía</p></div>'}`,
+  `<button class="btn ghost" onclick="closeModal()">Cerrar</button><button class="btn ghost" onclick="editClient('${c.id}')">✏️ Editar</button><button class="btn" onclick="closeModal();newInvoiceFor('${c.id}')">🧾 Nueva factura</button>`);
+}
+function newInvoiceFor(cid){newInvoice();setTimeout(()=>{const s=$('#df-client');if(s)s.value=cid},60)}
+function delClient(id){
+  const used=S.invoices.some(i=>i.clientId===id)||S.quotes.some(q=>q.clientId===id);
+  if(used)return toast('No se puede eliminar: tiene facturas o presupuestos','warn');
+  confirmDlg('¿Eliminar este cliente?',()=>{S.clients=S.clients.filter(c=>c.id!==id);saveDB();renderPage();toast('Cliente eliminado')});
+}
+
+/* ---------- CATÁLOGO ---------- */
+function pgCatalog(){
+  const rows=S.catalog.map(p=>`
+    <tr>
+      <td><b>${esc(p.name)}</b><div class="mini">${esc(p.code||'')}</div></td>
+      <td>${esc(p.material||'—')}</td>
+      <td class="num">${money(p.price)}<div class="mini">por ${esc(p.unit||'pieza')}</div></td>
+      <td>${p.stockType==='stock'?`<span class="badge ${p.stock>0?'ok':'bad'}">${p.stock} en stock</span>`:'<span class="badge info">a pedido</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn sm" onclick="addCatalogToInvoice('${p.id}')" title="Vender">🧾</button>
+        <button class="btn sm ghost" onclick="editProduct('${p.id}')" title="Editar">✏️</button>
+        <button class="btn sm bad" onclick="delProduct('${p.id}')" title="Eliminar">🗑</button>
+      </td></tr>`).join('');
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="color:var(--muted);font-size:.85rem">Tus piezas estrella con precio fijo, listas para facturar en un toque.</div>
+    <button class="btn" onclick="editProduct()">➕ Nueva pieza</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Pieza</th><th>Material</th><th class="num">Precio</th><th>Stock</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">🧊</div><p>Catálogo vacío. Agrega tus piezas.</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function productForm(id){
+  const p=id?S.catalog.find(x=>x.id===id):null;
+  openModal(p?'Editar pieza':'Nueva pieza',`
+    <div class="field"><label>Nombre *</label><input id="pf-name" value="${p?esc(p.name):''}" placeholder="Ej: Soporte de celular"></div>
+    <div class="field row2">
+      <div><label>Código</label><input id="pf-code" value="${p?esc(p.code||''):''}" placeholder="SOP-001"></div>
+      <div><label>Material</label><input id="pf-material" value="${p?esc(p.material||''):''}" placeholder="PLA, PETG..."></div>
+    </div>
+    <div class="field row2">
+      <div><label>Precio *</label><input type="number" id="pf-price" min="0" step="any" value="${p?p.price:''}"></div>
+      <div><label>Unidad</label><input id="pf-unit" value="${p?esc(p.unit||'pieza'):'pieza'}"></div>
+    </div>
+    <div class="field"><label>Tipo de stock</label>
+      <select id="pf-stocktype">
+        <option value="stock" ${p&&p.stockType==='stock'?'selected':''}>Tengo stock (cantidad)</option>
+        <option value="pedido" ${p&&p.stockType==='pedido'?'selected':''}>Se imprime a pedido</option>
+      </select>
+      <input type="number" id="pf-stock" min="0" value="${p?p.stock||0:0}" placeholder="Cantidad en stock" style="margin-top:8px">
+    </div>
+    <div class="field"><label>Notas</label><textarea id="pf-notes">${p?esc(p.notes||''):''}</textarea></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveProduct(${p?`'${p.id}'`:'null'})">Guardar</button>`);
+}
+function editProduct(id){productForm(id||undefined)}
+function saveProduct(id){
+  const name=$('#pf-name').value.trim(),price=Number($('#pf-price').value);
+  if(!name||!(price>=0))return toast('Nombre y precio son obligatorios','bad');
+  const data={name,code:$('#pf-code').value.trim(),material:$('#pf-material').value.trim(),price,unit:$('#pf-unit').value.trim()||'pieza',
+    stockType:$('#pf-stocktype').value,stock:Number($('#pf-stock').value)||0,notes:$('#pf-notes').value.trim()};
+  if(id)Object.assign(S.catalog.find(p=>p.id===id),data);
+  else S.catalog.push({id:uid(),...data});
+  log('Pieza guardada: '+name);saveDB();closeModal();renderPage();toast('Pieza guardada ✓');
+}
+function delProduct(id){confirmDlg('¿Eliminar esta pieza del catálogo?',()=>{S.catalog=S.catalog.filter(p=>p.id!==id);saveDB();renderPage();toast('Pieza eliminada')})}
+function addCatalogToInvoice(pid){
+  const p=S.catalog.find(x=>x.id===pid);if(!p)return;
+  newInvoice();
+  setTimeout(()=>{
+    window._dfItems=[{desc:p.name+(p.code?' ('+p.code+')':''),qty:1,price:p.price,material:p.material||'',hours:''}];
+    renderDocItems();
+    toast('Pieza agregada a la factura');
+  },60);
+}
+
+/* ---------- MATERIALES ---------- */
+function pgMaterials(){
+  const rows=S.materials.map(m=>`
+    <tr>
+      <td><b>${esc(m.name)}</b><div class="mini">${esc(m.type||'')} · ${esc(m.color||'')}</div></td>
+      <td class="num">${money(m.price)}<div class="mini">por bobina</div></td>
+      <td>${m.stock<150?`<span class="badge ${m.stock<=0?'bad':'warn'}">${m.stock<=0?'AGOTADO':m.stock+' g'}</span>`:`<span class="badge ok">${m.stock} g</span>`}</td>
+      <td class="num">${money(m.price/(m.weight||1000)*1000)}<div class="mini">por kg</div></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm ghost" onclick="editMaterial('${m.id}')">✏️</button>
+        <button class="btn sm bad" onclick="delMaterial('${m.id}')">🗑</button>
+      </td></tr>`).join('');
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="color:var(--muted);font-size:.85rem">Controla cuánto filamento/resina te queda (en gramos). El panel te avisa cuando baja de 150 g.</div>
+    <button class="btn" onclick="editMaterial()">➕ Nuevo material</button>
+  </div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Material</th><th class="num">Precio</th><th>Stock</th><th class="num">Precio/kg</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">🧵</div><p>Sin materiales registrados</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function materialForm(id){
+  const m=id?S.materials.find(x=>x.id===id):null;
+  openModal(m?'Editar material':'Nuevo material',`
+    <div class="field"><label>Nombre *</label><input id="mf-name" value="${m?esc(m.name):''}" placeholder="PLA Blanco 1kg"></div>
+    <div class="field row2">
+      <div><label>Tipo</label><input id="mf-type" value="${m?esc(m.type||''):''}" placeholder="PLA / PETG / Resina"></div>
+      <div><label>Color</label><input id="mf-color" value="${m?esc(m.color||''):''}"></div>
+    </div>
+    <div class="field row2">
+      <div><label>Precio por bobina *</label><input type="number" id="mf-price" min="0" step="any" value="${m?m.price:''}"></div>
+      <div><label>Peso bobina (g)</label><input type="number" id="mf-weight" min="0" value="${m?m.weight||1000:1000}"></div>
+    </div>
+    <div class="field row2">
+      <div><label>Stock (g) *</label><input type="number" id="mf-stock" min="0" value="${m?m.stock:''}"></div>
+      <div><label>Densidad (g/cm³)</label><input type="number" id="mf-density" step="0.01" value="${m?m.density||1.24:1.24}"></div>
+    </div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveMaterial(${m?`'${m.id}'`:'null'})">Guardar</button>`);
+}
+function editMaterial(id){materialForm(id||undefined)}
+function saveMaterial(id){
+  const name=$('#mf-name').value.trim(),price=Number($('#mf-price').value);
+  if(!name||!(price>=0))return toast('Nombre y precio son obligatorios','bad');
+  const data={name,type:$('#mf-type').value.trim(),color:$('#mf-color').value.trim(),price,
+    weight:Number($('#mf-weight').value)||1000,stock:Number($('#mf-stock').value)||0,density:Number($('#mf-density').value)||1.24};
+  if(id)Object.assign(S.materials.find(x=>x.id===id),data);
+  else S.materials.push({id:uid(),...data});
+  log('Material guardado: '+name);saveDB();closeModal();renderPage();toast('Material guardado ✓');
+}
+function delMaterial(id){confirmDlg('¿Eliminar este material?',()=>{S.materials=S.materials.filter(x=>x.id!==id);saveDB();renderPage();toast('Material eliminado')})}
+
+/* ---------- COLA DE IMPRESIÓN ---------- */
+function pgQueue(){
+  const active=S.queue.filter(q=>q.status==='en cola').sort((a,b)=>a.created.localeCompare(b.created));
+  const done=S.queue.filter(q=>q.status!=='en cola').sort((a,b)=>(b.doneDate||b.created).localeCompare(a.doneDate||a.created));
+  const rowQ=q=>`
+    <tr>
+      <td><b>${esc(q.desc)}</b><div class="mini">${esc(clientName(q.clientId))}${q.hours?' · ~'+q.hours+'h':''}</div></td>
+      <td>${statusBadge(q.status)}</td>
+      <td style="white-space:nowrap">
+        ${q.status==='en cola'?`<button class="btn sm ok" onclick="setQueueStatus('${q.id}','impreso')">✓ Impreso</button>
+        <button class="btn sm ghost" onclick="viewQueueAddNote('${q.id}')">📝</button>`:fmtDate(q.doneDate||'')}
+        <button class="btn sm bad" onclick="delQueue('${q.id}')">🗑</button>
+      </td></tr>`;
+  return `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="color:var(--muted);font-size:.85rem">Pendientes: <b>${active.length}</b> · Horas estimadas: <b>${active.reduce((a,q)=>a+(q.hours||0),0)}h</b></div>
+    <button class="btn" onclick="newQueueJob()">➕ Agregar trabajo</button>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h3 style="font-size:.95rem;margin-bottom:8px">⏳ En cola</h3>
+    ${active.length?`<div class="tbl-wrap" style="border:none"><table class="tbl"><tbody>${active.map(rowQ).join('')}</tbody></table></div>`:'<div class="empty" style="padding:20px"><p>🎉 ¡Cola vacía! Todo impreso.</p></div>'}
+  </div>
+  <div class="card">
+    <h3 style="font-size:.95rem;margin-bottom:8px">✅ Impresos / entregados</h3>
+    ${done.length?`<div class="tbl-wrap" style="border:none"><table class="tbl"><tbody>${done.slice(0,15).map(rowQ).join('')}</tbody></table></div>`:'<div class="empty" style="padding:20px"><p>Aún no hay trabajos terminados</p></div>'}
+  </div>`;
+}
+function newQueueJob(){
+  openModal('Nuevo trabajo en cola',`
+    <div class="field"><label>Descripción *</label><input id="qf-desc" placeholder="Ej: Engranaje N°14 para Ferretería"></div>
+    <div class="field"><label>Cliente</label><select id="qf-client"><option value="">— sin cliente —</option>${S.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field row2">
+      <div><label>Horas de máquina</label><input type="number" id="qf-hours" min="0" step="any" placeholder="0"></div>
+      <div><label>Factura asociada</label><select id="qf-inv"><option value="">— ninguna —</option>${S.invoices.filter(i=>i.status!=='anulada').map(i=>`<option value="${i.id}">${esc(i.number)} · ${esc(clientName(i.clientId))}</option>`).join('')}</select></div>
+    </div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveQueueJob()">Agregar a la cola</button>`);
+}
+function saveQueueJob(){
+  const desc=$('#qf-desc').value.trim();
+  if(!desc)return toast('La descripción es obligatoria','bad');
+  S.queue.push({id:uid(),desc,clientId:$('#qf-client').value||null,invoiceId:$('#qf-inv').value||null,hours:Number($('#qf-hours').value)||0,status:'en cola',created:todayISO()});
+  log('Trabajo en cola: '+desc);saveDB();closeModal();renderPage();toast('Trabajo agregado ⚙️');
+}
+function setQueueStatus(id,st){
+  const q=S.queue.find(x=>x.id===id);if(!q)return;
+  q.status=st;q.doneDate=st==='en cola'?null:todayISO();
+  log('Cola: '+q.desc+' → '+st);saveDB();renderPage();
+  toast(st==='impreso'?'Marcado como impreso 🖨️':'Trabajo entregado 📦');
+}
+function viewQueueAddNote(id){
+  const q=S.queue.find(x=>x.id===id);if(!q)return;
+  openModal('Notas del trabajo','<div class="field"><textarea id="qn-note" placeholder="Parámetros, material usado, problemas...">'+esc(q.note||'')+'</textarea></div>',
+  `<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveQueueNote('${id}')">Guardar nota</button>`);
+}
+function saveQueueNote(id){const q=S.queue.find(x=>x.id===id);q.note=$('#qn-note').value;saveDB();closeModal();renderPage();toast('Nota guardada')}
+function delQueue(id){confirmDlg('¿Eliminar este trabajo de la cola?',()=>{S.queue=S.queue.filter(q=>q.id!==id);saveDB();renderPage();toast('Eliminado')})}
+
+/* ---------- GASTOS ---------- */
+function pgExpenses(){
+  const t=todayISO().slice(0,7);
+  const month=S.expenses.filter(e=>(e.date||'').slice(0,7)===t);
+  const totalM=month.reduce((a,e)=>a+e.amount,0);
+  const byCat={};month.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+e.amount);
+  const rows=S.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,50).map(e=>`
+    <tr><td>${fmtDate(e.date)}</td><td>${esc(e.desc)}</td><td><span class="badge info">${EXPENSE_CATS[e.cat]||e.cat}</span></td>
+    <td class="num">${money(e.amount)}</td>
+    <td style="white-space:nowrap"><button class="btn sm bad" onclick="delExpense('${e.id}')">🗑</button></td></tr>`).join('');
+  return `
+  <div class="stats-grid" style="margin-bottom:14px">
+    <div class="stat bad"><div class="t">Gastos del mes</div><div class="v">${money(totalM)}</div><div class="hint">${month.length} movimientos</div></div>
+    <div class="stat"><div class="t">Por categoría</div><div class="hint" style="margin-top:6px;font-size:.8rem;line-height:1.9">${Object.entries(byCat).map(([k,v])=>`${EXPENSE_CATS[k]||k}: <b>${money(v)}</b>`).join('<br>')||'—'}</div></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn" onclick="newExpense()">➕ Registrar gasto</button></div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th class="num">Monto</th><th></th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="5"><div class="empty"><div class="big">💸</div><p>Sin gastos registrados</p></div></td></tr>'}</tbody>
+  </table></div>`;
+}
+function newExpense(){
+  openModal('Registrar gasto',`
+    <div class="field"><label>Descripción *</label><input id="ef-desc" placeholder="Ej: 2 bobinas PLA negro"></div>
+    <div class="field row2">
+      <div><label>Monto *</label><input type="number" id="ef-amount" min="0" step="any" placeholder="0"></div>
+      <div><label>Fecha</label><input type="date" id="ef-date" value="${todayISO()}"></div>
+    </div>
+    <div class="field"><label>Categoría</label><select id="ef-cat">${Object.entries(EXPENSE_CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+  `,`<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveExpense()">Guardar gasto</button>`);
+}
+function saveExpense(){
+  const desc=$('#ef-desc').value.trim(),amount=Number($('#ef-amount').value);
+  if(!desc||!(amount>0))return toast('Descripción y monto son obligatorios','bad');
+  S.expenses.push({id:uid(),desc,amount,date:$('#ef-date').value||todayISO(),cat:$('#ef-cat').value});
+  log('Gasto: '+desc+' '+money(amount));saveDB();closeModal();renderPage();toast('Gasto registrado');
+}
+function delExpense(id){confirmDlg('¿Eliminar este gasto?',()=>{S.expenses=S.expenses.filter(e=>e.id!==id);saveDB();renderPage();toast('Gasto eliminado')})}
+
+/* ---------- CALCULADORA 3D ---------- */
+function pgCalculator(){
+  const mats=S.materials.length?S.materials:[S.settings.filamentDefault];
+  return `
+  <div class="grid grid-2b" style="align-items:start">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin-bottom:12px">🧮 Cotizar pieza rápida</h3>
+      <div class="field"><label>Material (usa precio/kg de tu stock)</label>
+        <select id="calc-mat" onchange="calcUpdate()">${mats.map((m,i)=>`<option value="${m.id||i}">${esc(m.name)} — ${money(m.price/(m.weight||1000)*1000)}/kg</option>`).join('')}</select>
+      </div>
+      <div class="field row2">
+        <div><label>Peso de la pieza (g)</label><input type="number" id="calc-weight" min="0" step="any" placeholder="0" oninput="calcUpdate()"></div>
+        <div><label>Horas de impresión</label><input type="number" id="calc-hours" min="0" step="any" placeholder="0" oninput="calcUpdate()"></div>
+      </div>
+      <div class="field row2">
+        <div><label>Costo mano de obra / hora</label><input type="number" id="calc-labor" min="0" step="any" value="${S.settings.hourCost}" oninput="calcUpdate()"></div>
+        <div><label>Falla / descarte (%)</label><input type="number" id="calc-fail" min="0" step="any" value="10" oninput="calcUpdate()"></div>
+      </div>
+      <div class="field row2">
+        <div><label>Consumo impresora (kW)</label><input type="number" id="calc-kwh" min="0" step="any" value="${S.settings.printerPower}" oninput="calcUpdate()"></div>
+        <div><label>Costo electricidad / kWh</label><input type="number" id="calc-kwhcost" min="0" step="any" value="${S.settings.electricityKwh}" oninput="calcUpdate()"></div>
+      </div>
+      <div class="field"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="calc-amort" checked style="width:auto" onchange="calcUpdate()"> ¿Incluir amortización de la impresora (${money(S.settings.printerPrice/(S.settings.amortHours||1))}/h sobre ${S.settings.printerModel||'tu impresora'})?</label>
+        <div class="hint">Se reparte el precio de la impresora (${money(S.settings.printerPrice)}) en ${S.settings.amortHours} h de vida útil estimada. Se suma por cada hora de impresión.</div>
+      </div>
+      <div class="field row2">
+        <div><label>Post-procesado (extras)</label><input type="number" id="calc-extra" min="0" step="any" value="0" oninput="calcUpdate()"></div>
+        <div><label>Margen deseado (%)</label><input type="number" id="calc-margin" min="0" step="any" value="${S.settings.marginPct}" oninput="calcUpdate()"></div>
+      </div>
+      <div id="calc-out"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin-bottom:10px">📖 Cómo se calcula</h3>
+      <div style="font-size:.85rem;line-height:2;color:var(--muted)">
+        <b style="color:var(--txt)">1. Material</b> = (peso × precio/kg) ÷ 1000, con % de falla añadido.<br>
+        <b style="color:var(--txt)">2. Electricidad</b> = horas × consumo (kW) × costo por kWh.<br>
+        <b style="color:var(--txt)">3. Amortización</b> = horas × (precio de la impresora ÷ horas de vida útil).<br>
+        <b style="color:var(--txt)">4. Mano de obra</b> = horas de diseño/slice × costo por hora.<br>
+        <b style="color:var(--txt)">5. Precio</b> = (material + electricidad + amortización + mano de obra + extras) × (1 + margen%).<br><br>
+        <b style="color:var(--txt)">📦 Valores precargados (Argentina, dic. 2026)</b><br>
+        ${esc(S.settings.printerModel||'Impresora')}: ≈ 0,12 kW promedio imprimiendo PLA (fuente de 350 W con hotend de 60 W).<br>
+        Luz AMBA: ≈ $225/kWh final con impuestos (Edenor ~$186/kWh sin impuestos, nov. 2026).<br>
+        <span style="font-size:.75rem">Ajustalos en <b>Mi negocio</b> con el valor real de tu factura. El % de falla cubre impresiones fallidas y retrabajos.</span>
+      </div>
+    </div>
+  </div>`;
+}
+function calcUpdate(){
+  const el=$('#calc-out');if(!el)return;
+  const sel=$('#calc-mat').value;
+  const m=S.materials.find(x=>x.id===sel)||S.settings.filamentDefault;
+  const priceKg=m.price/((m.weight||1000))*1000;
+  const weight=Number($('#calc-weight').value)||0;
+  const hours=Number($('#calc-hours').value)||0;
+  const labor=Number($('#calc-labor').value)||0;
+  const fail=Number($('#calc-fail').value)||0;
+  const kwh=Number($('#calc-kwh').value)||0;
+  const kwhCost=Number($('#calc-kwhcost').value)||0;
+  const extra=Number($('#calc-extra').value)||0;
+  const margin=Number($('#calc-margin').value)||0;
+  const amortOn=$('#calc-amort')?$('#calc-amort').checked:true;
+  const amortPerH=S.settings.printerPrice/(S.settings.amortHours||1);
+  const amort=amortOn?hours*amortPerH:0;
+  const mat=weight/1000*priceKg*(1+fail/100);
+  const elec=hours*kwh*kwhCost;
+  const lab=hours*labor;
+  const cost=mat+elec+amort+lab+extra;
+  const price=cost*(1+margin/100);
+  el.innerHTML=`
+    <div class="card" style="background:var(--bg2)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.85rem">
+        <span style="color:var(--muted)">Material (${fail}% falla)</span><span style="text-align:right">${money(mat)}</span>
+        <span style="color:var(--muted)">Electricidad</span><span style="text-align:right">${money(elec)}</span>
+        ${amortOn?`<span style="color:var(--muted)">Amortización impresora</span><span style="text-align:right">${money(amort)}</span>`:''}
+        <span style="color:var(--muted)">Mano de obra</span><span style="text-align:right">${money(lab)}</span>
+        <span style="color:var(--muted)">Extras</span><span style="text-align:right">${money(extra)}</span>
+        <span style="color:var(--muted)"><b>Costo total</b></span><span style="text-align:right"><b>${money(cost)}</b></span>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span style="font-size:.8rem;color:var(--muted)">Precio sugerido (margen ${margin}%)</span>
+        <span style="font-size:1.5rem;font-weight:800;color:var(--ok)">${money(price)}</span>
+      </div>
+      <button class="btn" style="margin-top:12px;width:100%" onclick="calcToInvoice('${esc(sel)}',${price})">🧾 Pasar a factura</button>
+    </div>`;
+}
+function calcToInvoice(matId,price){
+  const weight=Number($('#calc-weight').value)||0;
+  const m=S.materials.find(x=>x.id===matId);
+  newInvoice();
+  setTimeout(()=>{
+    window._dfItems=[{desc:`Pieza a medida (~${weight}g${m?', '+m.name:''})`,qty:1,price:Math.round(price*100)/100,material:m?m.name:'',hours:$('#calc-hours').value||''}];
+    renderDocItems();toast('Cotización pasada a factura');
+  },60);
+}
+
+/* ---------- MÁS (móvil) ---------- */
+function pgMore(){
+  const items=[['quotes','📋','Presupuestos'],['catalog','🧊','Catálogo 3D'],['materials','🧵','Materiales'],['expenses','💸','Gastos'],['calculator','🧮','Calculadora 3D'],['settings','⚙️','Mi negocio']];
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    ${items.map(([pg,ic,lbl])=>`<button class="card" style="cursor:pointer;text-align:center;border:1px solid var(--border)" onclick="navTo('${pg}')"><div style="font-size:1.8rem">${ic}</div><div style="font-size:.9rem;margin-top:6px">${lbl}</div></button>`).join('')}
+  </div>`;
+}
+
+/* ---------- AJUSTES / MI NEGOCIO ---------- */
+function openSettings(){navTo('settings')}
+function pgSettings(){
+  const s=S.settings;
+  return `
+  <div class="grid grid-2b" style="align-items:start">
+    <div class="card">
+      <h3 style="font-size:.95rem;margin-bottom:12px">🏪 Datos del negocio (aparecen en la factura)</h3>
+      <div class="field"><label>Nombre del taller *</label><input id="sf-biz" value="${esc(s.bizName)}"></div>
+      <div class="field"><label>Responsable</label><input id="sf-owner" value="${esc(s.owner)}"></div>
+      <div class="field row2">
+        <div><label>Teléfono</label><input id="sf-phone" value="${esc(s.phone)}"></div>
+        <div><label>Email</label><input id="sf-email" value="${esc(s.email)}"></div>
+      </div>
+      <div class="field row2">
+        <div><label>CUIT / RUC / NIT</label><input id="sf-taxid" value="${esc(s.taxId)}"></div>
+        <div><label>Moneda</label><input id="sf-currency" value="${esc(s.currency)}" placeholder="$ € ARS MXN..."></div>
+      </div>
+      <div class="field"><label>Dirección</label><input id="sf-address" value="${esc(s.address)}"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:.95rem;margin-bottom:12px">⚙️ Facturación y cálculo</h3>
+      <div class="field row2">
+        <div><label>Prefijo facturas</label><input id="sf-invprefix" value="${esc(s.invoicePrefix)}" maxlength="4"></div>
+        <div><label>Prefijo presupuestos</label><input id="sf-quoteprefix" value="${esc(s.quotePrefix)}" maxlength="4"></div>
+      </div>
+      <div class="field row2">
+        <div><label>Próxima factura N°</label><input type="number" id="sf-nextinv" min="1" value="${s.nextInvoice}"></div>
+        <div><label>Próximo presupuesto N°</label><input type="number" id="sf-nextquote" min="1" value="${s.nextQuote}"></div>
+      </div>
+      <div class="field row2">
+        <div><label>IVA % (0 = no aplica)</label><input type="number" id="sf-vat" min="0" step="any" value="${s.vatRate}"></div>
+        <div><label>Validez presupuestos (días)</label><input type="number" id="sf-validity" min="1" value="${s.quoteValidity}"></div>
+      </div>
+      <div class="field row2">
+        <div><label>Costo hora mano de obra</label><input type="number" id="sf-hourcost" min="0" step="any" value="${s.hourCost}"></div>
+        <div><label>Margen estándar %</label><input type="number" id="sf-margin" min="0" step="any" value="${s.marginPct}"></div>
+      </div>
+      <div class="field row2">
+        <div><label>Consumo impresora (kW)</label><input type="number" id="sf-power" min="0" step="any" value="${s.printerPower}"></div>
+        <div><label>Costo electricidad /kWh</label><input type="number" id="sf-elec" min="0" step="any" value="${s.electricityKwh}"></div>
+      </div>
+      <div class="field"><label>Modelo de impresora</label><input id="sf-model" value="${esc(s.printerModel||'')}" placeholder="Creality Ender 3 V3 KE"></div>
+      <div class="field row2">
+        <div><label>Precio de la impresora</label><input type="number" id="sf-pprice" min="0" step="any" value="${s.printerPrice}"></div>
+        <div><label>Vida útil para amortizar (horas)</label><input type="number" id="sf-amort" min="1" step="any" value="${s.amortHours}"></div>
+      </div>
+      <div class="hint" style="margin:-6px 0 12px">💡 Con la Ender 3 V3 KE (~$475.000, dic. 2026) y 2.500 h de vida útil: <b>${money(s.printerPrice/(s.amortHours||1))} por hora</b> de impresión. El consumo típico es ~0,12 kW promedio imprimiendo PLA (fuente 350 W, hotend 60 W). Luz AMBA: usá el valor final de tu factura (~$225/kWh con impuestos, nov. 2026).</div>
+      <div class="field"><label>Términos de pago (se imprimen)</label><textarea id="sf-terms">${esc(s.paymentTerms)}</textarea></div>
+      <div class="field"><label>Nota al pie de factura</label><textarea id="sf-notes">${esc(s.notes)}</textarea></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn" onclick="saveSettings()">💾 Guardar cambios</button>
+        <button class="btn ghost" onclick="exportData()">⬇️ Exportar JSON</button>
+        <button class="btn ghost" onclick="importData()">⬆️ Importar</button>
+        <button class="btn bad" onclick="resetAll()">🗑 Borrar todo</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="font-size:.95rem;margin-bottom:8px">💾 Tus datos</h3>
+    <div style="font-size:.85rem;color:var(--muted);line-height:1.8">
+      Todo se guarda <b>localmente en este navegador</b> (localStorage). No hay nube ni servidores: es 100% tuyo y privado.<br>
+      Exporta un respaldo en JSON con cierta regularidad, y guárdalo en tu nube o PC. Para moverte entre PC y celular usa exportar/importar.
+    </div>
+  </div>`;
+}
+function saveSettings(){
+  const s=S.settings;
+  s.bizName=$('#sf-biz').value.trim()||s.bizName;
+  s.owner=$('#sf-owner').value.trim();s.phone=$('#sf-phone').value.trim();s.email=$('#sf-email').value.trim();
+  s.taxId=$('#sf-taxid').value.trim();s.currency=$('#sf-currency').value.trim()||'$';
+  s.address=$('#sf-address').value.trim();
+  s.invoicePrefix=$('#sf-invprefix').value.trim()||'A';s.quotePrefix=$('#sf-quoteprefix').value.trim()||'P';
+  s.nextInvoice=Math.max(1,Number($('#sf-nextinv').value)||1);s.nextQuote=Math.max(1,Number($('#sf-nextquote').value)||1);
+  s.vatRate=Number($('#sf-vat').value)||0;s.quoteValidity=Math.max(1,Number($('#sf-validity').value)||15);
+  s.hourCost=Number($('#sf-hourcost').value)||0;s.marginPct=Number($('#sf-margin').value)||0;
+  s.printerPower=Number($('#sf-power').value)||0;s.electricityKwh=Number($('#sf-elec').value)||0;
+  s.printerModel=$('#sf-model').value.trim();
+  s.printerPrice=Number($('#sf-pprice').value)||0;
+  s.amortHours=Math.max(1,Number($('#sf-amort').value)||1);
+  s.paymentTerms=$('#sf-terms').value;s.notes=$('#sf-notes').value;
+  log('Ajustes guardados');saveDB();renderPage();toast('Ajustes guardados ✓');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='pewma-respaldo-'+todayISO()+'.json';a.click();
+  toast('Respaldo descargado ⬇️');
+}
+function importData(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const data=JSON.parse(r.result);
+        if(!data.settings||!Array.isArray(data.clients))throw new Error('Formato no válido');
+        S=data;S.settings=Object.assign(structuredClone(DEFAULTS.settings),S.settings);
+        saveDB();renderPage();toast('Datos importados ✓');
+      }catch(e){toast('Archivo no válido: '+e.message,'bad')}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function resetAll(){
+  confirmDlg('⚠️ Esto borrará TODOS los datos (clientes, facturas, todo) y dejará datos de ejemplo. ¿Continuar?',()=>{
+    localStorage.removeItem(DB_KEY);loadDB();renderPage();toast('Sistema reiniciado');
+  });
+}
+
+/* ============================================================
+   MODAL, TOAST, ARRANQUE
+   ============================================================ */
+function openModal(title,bodyHTML,footHTML){
+  $('#modal-title').textContent=title;
+  $('#modal-body').innerHTML=bodyHTML;
+  $('#modal-foot').innerHTML=footHTML||'<button class="btn ghost" onclick="closeModal()">Cerrar</button>';
+  $('#modal-back').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  $('#modal-back').classList.remove('open');
+  document.body.style.overflow='';
+}
+function confirmDlg(msg,onOk){
+  openModal('Confirmar','<div style="font-size:.95rem;line-height:1.6">'+msg+'</div>',
+    `<button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn bad" id="cf-ok">Confirmar</button>`);
+  $('#cf-ok').onclick=()=>{closeModal();onOk()};
+}
+function toast(msg,type){
+  let t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:200;background:${type==='bad'?'#f87171':type==='warn'?'#fbbf24':'#2dd4a7'};color:${type==='bad'?'#fff':type==='warn'?'#3a2a02':'#04281f'};padding:12px 20px;border-radius:12px;font-weight:700;font-size:.88rem;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw;text-align:center`;
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .4s';t.style.opacity='0';setTimeout(()=>t.remove(),400)},2600);
+}
+function quickAdd(){
+  openModal('¿Qué querés hacer?',`
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+      ${[['🧾','Nueva factura','newInvoice()'],['📋','Nuevo presupuesto','newQuote()'],['👥','Nuevo cliente','newClient()'],['💸','Registrar gasto','newExpense()'],['🧊','Nueva pieza','editProduct()'],['⚙️','Trabajo a la cola','newQueueJob()']]
+        .map(([ic,lbl,fn])=>`<button class="card" style="cursor:pointer;text-align:center;background:var(--card2)" onclick="closeModal();${fn}"><div style="font-size:1.6rem">${ic}</div><div style="font-size:.82rem;margin-top:4px">${lbl}</div></button>`).join('')}
+    </div>`);
+}
+
+/* Datalists para autocompletar en formularios */
+function ensureDatalists(){
+  let dl=document.getElementById('dl-products');
+  if(!dl){
+    dl=document.createElement('datalist');dl.id='dl-products';document.body.appendChild(dl);
+    const dl2=document.createElement('datalist');dl2.id='dl-materials';document.body.appendChild(dl2);
+  }
+  dl.innerHTML=S.catalog.map(p=>`<option value="${esc(p.name)}">`).join('');
+  $('#dl-materials').innerHTML=S.materials.map(m=>`<option value="${esc(m.name)}">`).join('');
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-page]');
+  if(nav)navTo(nav.dataset.page);
+});
+$('#modal-back').addEventListener('click',e=>{if(e.target.id==='modal-back')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- Arranque ---------- */
+loadDB();
+ensureDatalists();
+navTo('dashboard');
+</script>
+
+<script>
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
+
